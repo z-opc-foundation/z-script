@@ -91,5 +91,20 @@
             <artifactId>z-ctc-common</artifactId>
             <version>1.0.10</version>
         </dependency>
+        <!-- 宿主适配三件套依赖（2026-12-04 自 z-opc 宿主平移进 web/host，随
+             ScriptHostAutoConfiguration 的 z.script.host.enabled 开关装配）：
+             ScriptAdminController/ScriptJobHandler 走 core/engine 已有依赖；
+             ScriptJobHandler 引 z-schedule-core 的 ReturnT（z-schedule 派发协议），
+             ZMsgScriptMessageSender 引 z-msg-client 打消息中心直发端点（AK 走环境变量）。 -->
+        <dependency>
+            <groupId>io.github.yuku123</groupId>
+            <artifactId>z-msg-client</artifactId>
+            <version>1.2.5</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.yuku123</groupId>
+            <artifactId>z-schedule-core</artifactId>
+            <version>1.0.7</version>
+        </dependency>
     </dependencies>
 </project>
