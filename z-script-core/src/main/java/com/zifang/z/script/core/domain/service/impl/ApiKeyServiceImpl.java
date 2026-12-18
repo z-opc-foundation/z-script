@@ -3,6 +3,7 @@ package com.zifang.z.script.core.domain.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zifang.util.core.encrypt.ConstantTime;
 import com.zifang.util.core.lang.RandomUtil;
 import com.zifang.util.json.JsonUtil;
 import com.zifang.z.meta.api.annotation.BizMethod;
@@ -86,19 +87,6 @@ public class ApiKeyServiceImpl extends ServiceImpl<ApiKeyMapper, ApiKeyDO> imple
             sb.append(String.format("%02x", b));
         }
         return sb.toString();
-    }
-
-    /**
-     * 防时序攻击的字符串比较
-     */
-    private static boolean constantTimeEquals(String a, String b) {
-        if (a == null || b == null || a.length() != b.length()) return false;
-
-        int result = 0;
-        for (int i = 0; i < a.length(); i++) {
-            result |= a.charAt(i) ^ b.charAt(i);
-        }
-        return result == 0;
     }
 
     /**
@@ -259,7 +247,7 @@ public class ApiKeyServiceImpl extends ServiceImpl<ApiKeyMapper, ApiKeyDO> imple
         String signStr = method + "\n" + path + "\n" + timestamp + "\n" + (body == null ? "" : body);
         String expected = hmacSha256Hex(apiKey.getApiSecretHash(), signStr);
 
-        return constantTimeEquals(expected, signature);
+        return ConstantTime.equals(expected, signature);
     }
 
     // ========== 工具方法 ==========
