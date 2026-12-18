@@ -8,8 +8,6 @@ import com.zifang.z.script.core.domain.entity.Script;
 import com.zifang.z.script.core.domain.service.ScriptService;
 import com.zifang.z.script.engine.ExecutionResult;
 import com.zifang.z.script.engine.ScriptEngine;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
@@ -32,7 +30,7 @@ import java.util.Map;
  * 在 admin 挂了 context-path=/script 之后永远算错 mockPath（{@code /mock/x} → {@code /mock/x}），
  * 与 {@link MockDispatchController} 的 {@code /api/mock/**} 功能重复且从未生效，已删除。
  */
-@Tag(name = "脚本运行时")
+@BizApi(tags = { "脚本运行时" })
 @RestController
 public class ScriptRunController {
 
@@ -49,7 +47,6 @@ public class ScriptRunController {
      * @param request    原始 HttpServletRequest，用于读取 query 参数
      * @return Result 包装的成功结果（data 为脚本执行结果），脚本不存在或未发布时返回 code=404
      */
-    @Operation(summary = "执行已发布脚本")
     @RequestMapping(value = "/run/{scriptCode}", method = {RequestMethod.GET, RequestMethod.POST})
     @BizApi(summary = "执行已发布为 HTTP 的脚本。GET / POST 共用入口，将请求体与 query 参数合并作为执行参数", description = "执行已发布为 HTTP 的脚本。GET / POST 共用入口，将请求体与 query 参数合并作为执行参数。", tags = { "z-script" })
     public Result<Object> runScript(@PathVariable @BizParam(name = "scriptCode", type = BizField.FieldType.STRING, description = "脚本编码", position = BizParam.Position.PATH) String scriptCode,

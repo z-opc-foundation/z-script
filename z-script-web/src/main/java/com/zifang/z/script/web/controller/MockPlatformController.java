@@ -13,8 +13,6 @@ import com.zifang.z.script.core.domain.mapper.MockEnvironmentMapper;
 import com.zifang.z.script.core.domain.mapper.MockScenarioMapper;
 import com.zifang.z.script.core.domain.mapper.MockTestCaseMapper;
 import com.zifang.z.script.engine.ScenarioStateMachine;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,7 +37,7 @@ import java.util.Map;
  *   <li>/stats         — 统计数据</li>
  * </ul>
  */
-@Tag(name = "Mock平台综合API")
+@BizApi(tags = { "Mock平台综合API" })
 @RestController
 @RequestMapping("/api/mock-platform")
 public class MockPlatformController {
@@ -82,7 +80,7 @@ public class MockPlatformController {
      * @param status       状态值，可选
      * @return 符合条件的 Mock 端点列表
      */
-    @Operation(summary = "查询列表")
+    
     @GetMapping("/endpoints/list")
     @BizApi(summary = "查询 Mock 端点列表，可按环境、场景、状态过滤", description = "查询 Mock 端点列表，可按环境、场景、状态过滤。", tags = { "z-script" })
     public Object listEndpoints(@RequestParam(required = false) @BizParam(name = "envCode", type = BizField.FieldType.STRING, description = "环境编码，可选", position = BizParam.Position.QUERY) String envCode,
@@ -113,7 +111,7 @@ public class MockPlatformController {
      * @param mockCode 端点编码
      * @return 命中的 Mock 端点实体；不存在时返回 null
      */
-    @Operation(summary = "查询endpoints")
+    
     @GetMapping("/endpoints/byCode")
     @BizApi(summary = "按 mockCode 查询 Mock 端点详情", description = "按 mockCode 查询 Mock 端点详情。", tags = { "z-script" })
     public Object getEndpoint(@RequestParam @BizParam(name = "mockCode", type = BizField.FieldType.STRING, description = "端点编码", position = BizParam.Position.QUERY) String mockCode) {
@@ -126,7 +124,7 @@ public class MockPlatformController {
      * @param endpoint 待创建的 Mock 端点实体
      * @return 包含 success 与新生成 id 的结果 Map
      */
-    @Operation(summary = "创建endpoints")
+    
     @PostMapping("/endpoints")
     @BizApi(summary = "创建 Mock 端点。对 status、priority、method 缺省值进行兜底", description = "创建 Mock 端点。对 status、priority、method 缺省值进行兜底。", tags = { "z-script" })
     public Object createEndpoint(@RequestBody @BizParam(name = "endpoint", type = BizField.FieldType.STRING, description = "待创建的 Mock 端点实体", position = BizParam.Position.BODY) MockEndpoint endpoint) {
@@ -154,7 +152,7 @@ public class MockPlatformController {
      * @param endpoint 新的 Mock 端点内容
      * @return success=true 表示更新成功；success=false 表示端点不存在
      */
-    @Operation(summary = "更新endpoints")
+    
     @PutMapping("/endpoints")
     @BizApi(summary = "按 mockCode 更新 Mock 端点", description = "按 mockCode 更新 Mock 端点。", tags = { "z-script" })
     public Object updateEndpoint(@RequestParam @BizParam(name = "mockCode", type = BizField.FieldType.STRING, description = "目标 Mock 端点编码", position = BizParam.Position.QUERY) String mockCode, @RequestBody @BizParam(name = "endpoint", type = BizField.FieldType.STRING, description = "新的 Mock 端点内容", position = BizParam.Position.BODY) MockEndpoint endpoint) {
@@ -174,7 +172,7 @@ public class MockPlatformController {
      * @param mockCode 目标 Mock 端点编码
      * @return success=true 表示删除成功；success=false 表示端点不存在
      */
-    @Operation(summary = "删除endpoints")
+    
     @DeleteMapping("/endpoints")
     @BizApi(summary = "按 mockCode 删除 Mock 端点", description = "按 mockCode 删除 Mock 端点。", tags = { "z-script" })
     public Object deleteEndpoint(@RequestParam @BizParam(name = "mockCode", type = BizField.FieldType.STRING, description = "目标 Mock 端点编码", position = BizParam.Position.QUERY) String mockCode) {
@@ -196,7 +194,7 @@ public class MockPlatformController {
      * @param status   目标状态值
      * @return success=true 表示切换成功；success=false 表示端点不存在
      */
-    @Operation(summary = "切换启用状态")
+    
     @PostMapping("/endpoints/toggle")
     @BizApi(summary = "按 mockCode 切换 Mock 端点的启用状态", description = "按 mockCode 切换 Mock 端点的启用状态。", tags = { "z-script" })
     public Object toggleEndpoint(@RequestParam @BizParam(name = "mockCode", type = BizField.FieldType.STRING, description = "目标 Mock 端点编码", position = BizParam.Position.QUERY) String mockCode, @RequestParam @BizParam(name = "status", type = BizField.FieldType.INTEGER, description = "目标状态值", position = BizParam.Position.QUERY) Integer status) {
@@ -215,7 +213,7 @@ public class MockPlatformController {
      *
      * @return Mock 环境列表
      */
-    @Operation(summary = "查询列表")
+    
     @GetMapping("/environments/list")
     @BizApi(summary = "查询全部 Mock 环境列表，按 id 升序", description = "查询全部 Mock 环境列表，按 id 升序。", tags = { "z-script" })
     public Object listEnvironments() {
@@ -228,7 +226,7 @@ public class MockPlatformController {
      * @param env 待创建的环境实体
      * @return 包含 success 与新生成 id 的结果 Map
      */
-    @Operation(summary = "创建environments")
+    
     @PostMapping("/environments")
     @BizApi(summary = "创建 Mock 环境", description = "创建 Mock 环境。", tags = { "z-script" })
     public Object createEnvironment(@RequestBody @BizParam(name = "env", type = BizField.FieldType.STRING, description = "待创建的环境实体", position = BizParam.Position.BODY) MockEnvironment env) {
@@ -244,7 +242,7 @@ public class MockPlatformController {
      * @param env     新的环境实体
      * @return success=true 表示更新成功；success=false 表示环境不存在
      */
-    @Operation(summary = "更新environments")
+    
     @PutMapping("/environments")
     @BizApi(summary = "按 envCode 更新 Mock 环境", description = "按 envCode 更新 Mock 环境。", tags = { "z-script" })
     public Object updateEnvironment(@RequestParam @BizParam(name = "envCode", type = BizField.FieldType.STRING, description = "目标环境编码", position = BizParam.Position.QUERY) String envCode, @RequestBody @BizParam(name = "env", type = BizField.FieldType.STRING, description = "新的环境实体", position = BizParam.Position.BODY) MockEnvironment env) {
@@ -266,7 +264,7 @@ public class MockPlatformController {
      * @param envCode 目标环境编码
      * @return success=true 表示删除成功；success=false 表示不存在或不允许删除（默认环境）
      */
-    @Operation(summary = "删除environments")
+    
     @DeleteMapping("/environments")
     @BizApi(summary = "按 envCode 删除 Mock 环境。默认环境不可删除", description = "按 envCode 删除 Mock 环境。默认环境不可删除。", tags = { "z-script" })
     public Object deleteEnvironment(@RequestParam @BizParam(name = "envCode", type = BizField.FieldType.STRING, description = "目标环境编码", position = BizParam.Position.QUERY) String envCode) {
@@ -287,7 +285,7 @@ public class MockPlatformController {
      *
      * @return Mock 场景列表
      */
-    @Operation(summary = "查询列表")
+    
     @GetMapping("/scenarios/list")
     @BizApi(summary = "查询全部 Mock 场景列表，按 id 降序", description = "查询全部 Mock 场景列表，按 id 降序。", tags = { "z-script" })
     public Object listScenarios() {
@@ -300,7 +298,7 @@ public class MockPlatformController {
      * @param scenarioCode 场景编码
      * @return 命中的 Mock 场景实体；不存在时返回 null
      */
-    @Operation(summary = "查询scenarios")
+    
     @GetMapping("/scenarios/byCode")
     @BizApi(summary = "按 scenarioCode 查询 Mock 场景详情", description = "按 scenarioCode 查询 Mock 场景详情。", tags = { "z-script" })
     public Object getScenario(@RequestParam @BizParam(name = "scenarioCode", type = BizField.FieldType.STRING, description = "场景编码", position = BizParam.Position.QUERY) String scenarioCode) {
@@ -313,7 +311,7 @@ public class MockPlatformController {
      * @param scenario 待创建的 Mock 场景实体
      * @return 包含 success 与新生成 id 的结果 Map
      */
-    @Operation(summary = "创建scenarios")
+    
     @PostMapping("/scenarios")
     @BizApi(summary = "创建 Mock 场景，initialState 缺省时为 started", description = "创建 Mock 场景，initialState 缺省时为 started。", tags = { "z-script" })
     public Object createScenario(@RequestBody @BizParam(name = "scenario", type = BizField.FieldType.STRING, description = "待创建的 Mock 场景实体", position = BizParam.Position.BODY) MockScenario scenario) {
@@ -333,7 +331,7 @@ public class MockPlatformController {
      * @param scenario     新的场景实体
      * @return success=true 表示更新成功；success=false 表示场景不存在
      */
-    @Operation(summary = "更新scenarios")
+    
     @PutMapping("/scenarios")
     @BizApi(summary = "按 scenarioCode 更新 Mock 场景", description = "按 scenarioCode 更新 Mock 场景。", tags = { "z-script" })
     public Object updateScenario(@RequestParam @BizParam(name = "scenarioCode", type = BizField.FieldType.STRING, description = "目标场景编码", position = BizParam.Position.QUERY) String scenarioCode, @RequestBody @BizParam(name = "scenario", type = BizField.FieldType.STRING, description = "新的场景实体", position = BizParam.Position.BODY) MockScenario scenario) {
@@ -353,7 +351,7 @@ public class MockPlatformController {
      * @param scenarioCode 目标场景编码
      * @return success=true 表示删除成功；success=false 表示场景不存在
      */
-    @Operation(summary = "删除scenarios")
+    
     @DeleteMapping("/scenarios")
     @BizApi(summary = "按 scenarioCode 删除 Mock 场景", description = "按 scenarioCode 删除 Mock 场景。", tags = { "z-script" })
     public Object deleteScenario(@RequestParam @BizParam(name = "scenarioCode", type = BizField.FieldType.STRING, description = "目标场景编码", position = BizParam.Position.QUERY) String scenarioCode) {
@@ -373,7 +371,7 @@ public class MockPlatformController {
      * @param instanceKey  实例 key，可选；为空时使用 {@code default}
      * @return success=true 表示重置成功
      */
-    @Operation(summary = "重置状态")
+    
     @PostMapping("/scenarios/reset")
     @BizApi(summary = "重置场景状态机。instanceKey 为空时按默认实例重置，否则按指定实例重置", description = "重置场景状态机。instanceKey 为空时按默认实例重置，否则按指定实例重置。", tags = { "z-script" })
     public Object resetScenarioState(@RequestParam @BizParam(name = "scenarioCode", type = BizField.FieldType.STRING, description = "目标场景编码", position = BizParam.Position.QUERY) String scenarioCode, @RequestParam(required = false) @BizParam(name = "instanceKey", type = BizField.FieldType.STRING, description = "实例 key，可选；为空时使用 {@code default}", position = BizParam.Position.QUERY) String instanceKey) {
@@ -394,7 +392,7 @@ public class MockPlatformController {
      * @param scenarioCode 场景编码
      * @return 实例集合
      */
-    @Operation(summary = "查询实例列表")
+    
     @GetMapping("/scenarios/instances")
     @BizApi(summary = "查询场景的所有运行实例（来自状态机）", description = "查询场景的所有运行实例（来自状态机）。", tags = { "z-script" })
     public Object getScenarioInstances(@RequestParam @BizParam(name = "scenarioCode", type = BizField.FieldType.STRING, description = "场景编码", position = BizParam.Position.QUERY) String scenarioCode) {
@@ -408,7 +406,7 @@ public class MockPlatformController {
      * @param envCode   环境编码，可选
      * @return Mock 测试用例列表
      */
-    @Operation(summary = "查询列表")
+    
     @GetMapping("/cases/list")
     @BizApi(summary = "查询 Mock 测试用例列表，可按 caseGroup、envCode 过滤，按 update_time 降序", description = "查询 Mock 测试用例列表，可按 caseGroup、envCode 过滤，按 update_time 降序。", tags = { "z-script" })
     public Object listTestCases(@RequestParam(required = false) @BizParam(name = "caseGroup", type = BizField.FieldType.STRING, description = "用例分组，可选", position = BizParam.Position.QUERY) String caseGroup,
@@ -433,7 +431,7 @@ public class MockPlatformController {
      * @param caseCode 用例编码
      * @return 命中的 Mock 测试用例实体；不存在时返回 null
      */
-    @Operation(summary = "查询cases")
+    
     @GetMapping("/cases/byCode")
     @BizApi(summary = "按 caseCode 查询 Mock 测试用例详情", description = "按 caseCode 查询 Mock 测试用例详情。", tags = { "z-script" })
     public Object getTestCase(@RequestParam @BizParam(name = "caseCode", type = BizField.FieldType.STRING, description = "用例编码", position = BizParam.Position.QUERY) String caseCode) {
@@ -446,7 +444,7 @@ public class MockPlatformController {
      * @param testCase 待创建的测试用例实体
      * @return 包含 success 与新生成 id 的结果 Map
      */
-    @Operation(summary = "创建cases")
+    
     @PostMapping("/cases")
     @BizApi(summary = "创建 Mock 测试用例，对 status、priority、expectedBodyMatchType 提供缺省值", description = "创建 Mock 测试用例，对 status、priority、expectedBodyMatchType 提供缺省值。", tags = { "z-script" })
     public Object createTestCase(@RequestBody @BizParam(name = "testCase", type = BizField.FieldType.STRING, description = "待创建的测试用例实体", position = BizParam.Position.BODY) MockTestCase testCase) {
@@ -474,7 +472,7 @@ public class MockPlatformController {
      * @param testCase 新的测试用例实体
      * @return success=true 表示更新成功；success=false 表示用例不存在
      */
-    @Operation(summary = "更新cases")
+    
     @PutMapping("/cases")
     @BizApi(summary = "按 caseCode 更新 Mock 测试用例", description = "按 caseCode 更新 Mock 测试用例。", tags = { "z-script" })
     public Object updateTestCase(@RequestParam @BizParam(name = "caseCode", type = BizField.FieldType.STRING, description = "目标用例编码", position = BizParam.Position.QUERY) String caseCode, @RequestBody @BizParam(name = "testCase", type = BizField.FieldType.STRING, description = "新的测试用例实体", position = BizParam.Position.BODY) MockTestCase testCase) {
@@ -496,7 +494,7 @@ public class MockPlatformController {
      * @param caseCode 目标用例编码
      * @return success=true 表示删除成功；success=false 表示用例不存在
      */
-    @Operation(summary = "删除cases")
+    
     @DeleteMapping("/cases")
     @BizApi(summary = "按 caseCode 删除 Mock 测试用例", description = "按 caseCode 删除 Mock 测试用例。", tags = { "z-script" })
     public Object deleteTestCase(@RequestParam @BizParam(name = "caseCode", type = BizField.FieldType.STRING, description = "目标用例编码", position = BizParam.Position.QUERY) String caseCode) {
@@ -514,7 +512,7 @@ public class MockPlatformController {
      *
      * @return 包含 totalEndpoints、activeEndpoints、totalScenarios、totalEnvironments、totalCases、topHitEndpoints 的 Map
      */
-    @Operation(summary = "查询统计数据")
+    
     @GetMapping("/stats")
     @BizApi(summary = "汇总 Mock 平台统计信息：端点/场景/环境/用例总数以及 Top10 命中端点", description = "汇总 Mock 平台统计信息：端点/场景/环境/用例总数以及 Top10 命中端点。", tags = { "z-script" })
     public Object stats() {

@@ -1,6 +1,8 @@
 package com.zifang.z.script.web.dto;
 
-import io.swagger.v3.oas.annotations.media.Schema;
+import com.zifang.z.meta.api.annotation.BizField;
+import com.zifang.z.meta.api.annotation.BizModel;
+
 
 import java.util.Date;
 
@@ -9,28 +11,28 @@ import java.util.Date;
  * <p>
  * 包含新建的 apiKey、仅返回一次的明文 secret 及元信息.
  */
-@Schema(description = "创建 API Key 响应")
+@BizModel(name = "创建 API Key 响应", module = "z-script", description = "创建 API Key 响应")
 public class ApiKeyCreateResponse {
 
-    @Schema(description = "API Key 标识")
+    @BizField(name = "API Key 标识", type = BizField.FieldType.STRING)
     private String apiKey;
 
-    @Schema(description = "明文 Secret（仅返回 1 次，需立即保存）")
+    @BizField(name = "明文 Secret（仅返回 1 次，需立即保存）", type = BizField.FieldType.STRING)
     private String plainSecret;
 
-    @Schema(description = "应用名称")
+    @BizField(name = "应用名称", type = BizField.FieldType.STRING)
     private String appName;
 
-    @Schema(description = "权限范围")
+    @BizField(name = "权限范围", type = BizField.FieldType.STRING)
     private String scope;
 
-    @Schema(description = "状态")
+    @BizField(name = "状态", type = BizField.FieldType.INTEGER)
     private Integer status;
 
-    @Schema(description = "创建时间")
+    @BizField(name = "创建时间", type = BizField.FieldType.DATETIME)
     private Date createTime;
 
-    @Schema(description = "Secret 保存提示")
+    @BizField(name = "Secret 保存提示", type = BizField.FieldType.STRING)
     private String secretHint;
 
     public ApiKeyCreateResponse() {

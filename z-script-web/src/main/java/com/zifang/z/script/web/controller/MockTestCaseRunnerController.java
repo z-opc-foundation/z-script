@@ -11,8 +11,6 @@ import com.zifang.z.script.engine.ApiExecutionResult;
 import com.zifang.z.script.engine.AssertionEngine;
 import com.zifang.z.script.engine.DynamicApiDefinition;
 import com.zifang.z.script.engine.DynamicApiExecutor;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,7 +32,7 @@ import java.util.*;
  *   <li>POST /run-batch             — 批量执行测试用例</li>
  * </ul>
  */
-@Tag(name = "Mock-测试用例执行")
+@BizApi(tags = { "Mock-测试用例执行" })
 @RestController
 @RequestMapping("/api/mock-platform/cases")
 public class MockTestCaseRunnerController {
@@ -69,7 +67,7 @@ public class MockTestCaseRunnerController {
      * @param caseCode 测试用例编码
      * @return 包含 status、actualStatus、responseBody、responseHeaders、durationMs、error、errorType、assertionResults 等字段的结果 Map；用例不存在时返回 success=false 与提示信息
      */
-    @Operation(summary = "执行单个测试用例")
+    
     @PostMapping("/run")
     @BizApi(summary = "执行单个 MockTestCase", description = "执行单个 MockTestCase。", tags = { "z-script" })
     public Object runCase(@RequestParam @BizParam(name = "caseCode", type = BizField.FieldType.STRING, description = "测试用例编码", position = BizParam.Position.QUERY) String caseCode) {
@@ -88,7 +86,7 @@ public class MockTestCaseRunnerController {
      * @return 包含 total、pass、fail 与每个用例结果列表；caseCodes 为空时返回 success=false 与提示信息
      */
     @PostMapping("/run-batch")
-    @Operation(summary = "创建run-batch")
+    
     @BizApi(summary = "批量执行多个测试用例。请求体需包含 caseCodes 列表", description = "批量执行多个测试用例。请求体需包含 caseCodes 列表。", tags = { "z-script" })
     public Object runBatch(@RequestBody @BizParam(name = "body", type = BizField.FieldType.JSON, description = "请求体，包含 key {@code caseCodes}", position = BizParam.Position.BODY) Map<String, Object> body) {
         @SuppressWarnings("unchecked")

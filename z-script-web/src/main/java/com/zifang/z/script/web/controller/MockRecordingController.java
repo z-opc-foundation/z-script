@@ -9,8 +9,6 @@ import com.zifang.z.script.core.domain.entity.MockRecording;
 import com.zifang.z.script.core.domain.mapper.MockEndpointMapper;
 import com.zifang.z.script.engine.PlaybackEngine;
 import com.zifang.z.script.engine.RecorderEngine;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -41,7 +39,7 @@ import java.util.Map;
  *   <li>GET    /mocks?recordingCode={code}    — 查询录制关联的 Mock 端点</li>
  * </ul>
  */
-@Tag(name = "Mock-录制与回放")
+@BizApi(tags = { "Mock-录制与回放" })
 @RestController
 @RequestMapping("/api/mock-platform/recordings")
 public class MockRecordingController {
@@ -75,7 +73,7 @@ public class MockRecordingController {
      * POST /api/mock-platform/recordings/start
      * body: { recordingCode, recordingName, targetUrl }
      */
-    @Operation(summary = "开启录制")
+    
     @PostMapping("/start")
     @BizApi(summary = "开启录制", description = "开启录制 POST /api/mock-platform/recordings/start body: { recordingCode, recordingName, targetUrl }", tags = { "z-script" })
     public Object startRecording(@RequestBody @BizParam(name = "body", type = BizField.FieldType.JSON, description = "", position = BizParam.Position.BODY) Map<String, String> body) {
@@ -98,7 +96,7 @@ public class MockRecordingController {
     /**
      * 停止录制
      */
-    @Operation(summary = "停止录制")
+    
     @PostMapping("/stop")
     @BizApi(summary = "停止录制", tags = { "z-script" })
     public Object stopRecording(@RequestParam @BizParam(name = "recordingCode", type = BizField.FieldType.STRING, description = "", position = BizParam.Position.QUERY) String recordingCode) {
@@ -117,7 +115,7 @@ public class MockRecordingController {
     /**
      * 列出所有录制会话
      */
-    @Operation(summary = "录制会话列表")
+    
     @GetMapping("/list")
     @BizApi(summary = "列出所有录制会话", tags = { "z-script" })
     public Object listRecordings(@RequestParam(required = false) @BizParam(name = "recordStatus", type = BizField.FieldType.STRING, description = "", position = BizParam.Position.QUERY) String recordStatus) {
@@ -133,7 +131,7 @@ public class MockRecordingController {
     /**
      * 获取录制详情
      */
-    @Operation(summary = "录制详情")
+    
     @GetMapping("/byCode")
     @BizApi(summary = "获取录制详情", tags = { "z-script" })
     public Object getRecording(@RequestParam @BizParam(name = "recordingCode", type = BizField.FieldType.STRING, description = "", position = BizParam.Position.QUERY) String recordingCode) {
@@ -145,7 +143,7 @@ public class MockRecordingController {
     /**
      * 获取录制中所有请求
      */
-    @Operation(summary = "录制请求列表")
+    
     @GetMapping("/requests")
     @BizApi(summary = "获取录制中所有请求", tags = { "z-script" })
     public Object getRecordingRequests(@RequestParam @BizParam(name = "recordingCode", type = BizField.FieldType.STRING, description = "", position = BizParam.Position.QUERY) String recordingCode) {
@@ -157,7 +155,7 @@ public class MockRecordingController {
      * POST /api/mock-platform/recordings/{code}/export
      * body: { projectCode? }
      */
-    @Operation(summary = "导出录制为Mock端点草稿")
+    
     @PostMapping("/export")
     @BizApi(summary = "录制 → Mock endpoint 草稿 (不直接入库)", description = "录制 → Mock endpoint 草稿 (不直接入库) POST /api/mock-platform/recordings/{code}/export body: { projectCode? }", tags = { "z-script" })
     public Object exportAsMock(@RequestParam @BizParam(name = "recordingCode", type = BizField.FieldType.STRING, description = "", position = BizParam.Position.QUERY) String recordingCode,
@@ -176,7 +174,7 @@ public class MockRecordingController {
      * POST /api/mock-platform/recordings/{code}/import
      * body: { envCode?, projectCode? }
      */
-    @Operation(summary = "导入录制为Mock端点")
+    
     @PostMapping("/import")
     @BizApi(summary = "把录制转换为 Mock 并入库", description = "把录制转换为 Mock 并入库 POST /api/mock-platform/recordings/{code}/import body: { envCode?, projectCode? }", tags = { "z-script" })
     public Object importAsMock(@RequestParam @BizParam(name = "recordingCode", type = BizField.FieldType.STRING, description = "", position = BizParam.Position.QUERY) String recordingCode,
@@ -192,7 +190,7 @@ public class MockRecordingController {
      * POST /api/mock-platform/recordings/{code}/playback
      * body: { targetUrl }
      */
-    @Operation(summary = "回放录制到目标服务")
+    
     @PostMapping("/playback")
     @BizApi(summary = "回放录制到目标服务（验证录制有效）", description = "回放录制到目标服务（验证录制有效） POST /api/mock-platform/recordings/{code}/playback body: { targetUrl }", tags = { "z-script" })
     public Object playback(@RequestParam @BizParam(name = "recordingCode", type = BizField.FieldType.STRING, description = "", position = BizParam.Position.QUERY) String recordingCode,
@@ -207,7 +205,7 @@ public class MockRecordingController {
     /**
      * 回放并对比响应（基线对比）
      */
-    @Operation(summary = "回放并对比响应(基线对比)")
+    
     @PostMapping("/compare")
     @BizApi(summary = "回放并对比响应（基线对比）", tags = { "z-script" })
     public Object compare(@RequestParam @BizParam(name = "recordingCode", type = BizField.FieldType.STRING, description = "", position = BizParam.Position.QUERY) String recordingCode,
@@ -222,7 +220,7 @@ public class MockRecordingController {
     /**
      * 删除录制（级联删除请求详情）
      */
-    @Operation(summary = "删除录制及关联Mock端点")
+    
     @DeleteMapping
     @BizApi(summary = "删除录制（级联删除请求详情）", tags = { "z-script" })
     public Object deleteRecording(@RequestParam @BizParam(name = "recordingCode", type = BizField.FieldType.STRING, description = "", position = BizParam.Position.QUERY) String recordingCode) {
@@ -238,7 +236,7 @@ public class MockRecordingController {
     /**
      * 查询某录制关联的 Mock endpoints
      */
-    @Operation(summary = "查询录制关联的Mock端点")
+    
     @GetMapping("/mocks")
     @BizApi(summary = "查询某录制关联的 Mock endpoints", tags = { "z-script" })
     public Object listMocksByRecording(@RequestParam @BizParam(name = "recordingCode", type = BizField.FieldType.STRING, description = "", position = BizParam.Position.QUERY) String recordingCode) {

@@ -8,8 +8,6 @@ import com.zifang.z.script.engine.ApiExecutionResult;
 import com.zifang.z.script.engine.DynamicApiExecutor;
 import com.zifang.z.script.engine.MockEngine;
 import com.zifang.z.script.engine.RecorderEngine;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -41,7 +39,7 @@ import java.util.Map;
  * 与 MockRecordingController.start 提示的采集入口 /api/mock/{recordingCode}/** 保持一致。
  * 此前该链路没接线：start 消息承诺会采集，dispatch 却只走 Mock 匹配，录制面板永远拿不到数据。
  */
-@Tag(name = "Mock-请求调度")
+@BizApi(tags = { "Mock-请求调度" })
 @RestController
 @RequestMapping("/api/mock")
 public class MockDispatchController {
@@ -67,7 +65,6 @@ public class MockDispatchController {
      * @param request 原始 HttpServletRequest
      * @return MockEngine 产生的响应结果（kind/statusCode/body/durationMs/matched/mockCode）
      */
-    @Operation(summary = "Mock请求统一入口")
     @RequestMapping(value = {"/{envCode}/**", "/**"})
     @BizApi(summary = "Mock 请求统一入口", description = "Mock 请求统一入口。 支持两种路径形态： GET /api/mock/{envCode/any/path} — 使用路径中的 envCode GET /api/mock/any/path — 通过 X-Mock-Env Header 或默认 default 该方法会剥离前缀并将重写后的路径传给 MockEngine 进行匹配。", tags = { "z-script" })
     public Object dispatch(@PathVariable(required = false) @BizParam(name = "envCode", type = BizField.FieldType.STRING, description = "环境编码，可选（缺省时取 Header 或 default）", position = BizParam.Position.PATH) String envCode,

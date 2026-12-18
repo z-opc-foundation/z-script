@@ -17,8 +17,6 @@ import com.zifang.z.script.core.domain.entity.MockEndpoint;
 import com.zifang.z.script.core.domain.entity.MockTestCase;
 import com.zifang.z.script.core.domain.mapper.MockEndpointMapper;
 import com.zifang.z.script.core.domain.mapper.MockTestCaseMapper;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -40,7 +38,7 @@ import java.util.Map;
  * <p>
  * 全部基于 z-util-http 的 CurlParser / CurlBuilder / HttpExecutor，业务零实现。
  */
-@Tag(name = "Mock-curl导入导出")
+@BizApi(tags = { "Mock-curl导入导出" })
 @RestController
 @RequestMapping("/api/mock-platform/curl")
 public class MockCurlController {
@@ -78,7 +76,7 @@ public class MockCurlController {
      * @param body 请求体，包含 key {@code curl}
      * @return 包含 success、data(method/url/path/query/headers/body) 的结果 Map；解析失败时返回 success=false 与错误信息
      */
-    @Operation(summary = "解析curl命令")
+    
     @PostMapping("/parse")
     @BizApi(summary = "仅解析 curl 字符串，不执行、不入库", description = "仅解析 curl 字符串，不执行、不入库。", tags = { "z-script" })
     public Object parse(@RequestBody @BizParam(name = "body", type = BizField.FieldType.JSON, description = "请求体，包含 key {@code curl}", position = BizParam.Position.BODY) Map<String, String> body) {
@@ -104,7 +102,7 @@ public class MockCurlController {
      * @param body 请求体，包含 key {@code curl}
      * @return 包含 success、status、headers、body、durationMs、bodySize、error 的执行结果 Map
      */
-    @Operation(summary = "解析并执行curl")
+    
     @PostMapping("/run")
     @BizApi(summary = "解析 curl 后立即执行，适用于 ad-hoc 测试场景", description = "解析 curl 后立即执行，适用于 ad-hoc 测试场景。", tags = { "z-script" })
     public Object run(@RequestBody @BizParam(name = "body", type = BizField.FieldType.JSON, description = "请求体，包含 key {@code curl}", position = BizParam.Position.BODY) Map<String, String> body) {
@@ -134,7 +132,7 @@ public class MockCurlController {
      * @param body 请求体，包含 {@code curl}，可选 {@code caseName}、{@code caseGroup}、{@code envCode}
      * @return 成功时返回 success=true、caseCode 与 id；失败时返回 success=false 与错误信息
      */
-    @Operation(summary = "导入为测试用例")
+    
     @PostMapping("/import-as-case")
     @BizApi(summary = "解析 curl 后将其入库为 MockTestCase", description = "解析 curl 后将其入库为 MockTestCase。", tags = { "z-script" })
     public Object importAsCase(@RequestBody @BizParam(name = "body", type = BizField.FieldType.JSON, description = "请求体，包含 {@code curl}，可选 {@code caseName}、{@code caseGroup}、{@code envCode}", position = BizParam.Position.BODY) Map<String, Object> body) {
@@ -179,7 +177,7 @@ public class MockCurlController {
      * @param body 请求体，包含 {@code curl}，可选 {@code mockName}、{@code envCode}、{@code projectCode}、{@code responseTemplate}
      * @return 成功时返回 success=true、mockCode 与 id；失败时返回 success=false 与错误信息
      */
-    @Operation(summary = "导入为Mock端点")
+    
     @PostMapping("/import-as-endpoint")
     @BizApi(summary = "解析 curl 后将其入库为 MockEndpoint", description = "解析 curl 后将其入库为 MockEndpoint。", tags = { "z-script" })
     public Object importAsEndpoint(@RequestBody @BizParam(name = "body", type = BizField.FieldType.JSON, description = "请求体，包含 {@code curl}，可选 {@code mockName}、{@code envCode}、{@code projectCode}、{@code responseTemplate}", position = BizParam.Position.BODY) Map<String, Object> body) {
@@ -228,7 +226,7 @@ public class MockCurlController {
      * @param body 请求体，包含 {@code caseCode}
      * @return 成功时返回 success=true 与生成的 curl 命令；case 不存在或生成失败时返回 success=false 与错误信息
      */
-    @Operation(summary = "导出测试用例为curl")
+    
     @PostMapping("/export")
     @BizApi(summary = "将已存在的 MockTestCase 反向生成为 curl 命令字符串", description = "将已存在的 MockTestCase 反向生成为 curl 命令字符串。", tags = { "z-script" })
     public Object export(@RequestBody @BizParam(name = "body", type = BizField.FieldType.JSON, description = "请求体，包含 {@code caseCode}", position = BizParam.Position.BODY) Map<String, Object> body) {

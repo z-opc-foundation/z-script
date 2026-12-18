@@ -6,8 +6,6 @@ import com.zifang.z.meta.api.annotation.BizField;
 import com.zifang.z.meta.api.annotation.BizParam;
 import com.zifang.z.script.core.domain.entity.MockEndpoint;
 import com.zifang.z.script.core.domain.service.MockEndpointService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,7 +30,7 @@ import java.util.Map;
  *   <li>POST   /api/mock/toggle?mockCode={code}&status={n} — 启用/禁用 Mock 端点</li>
  * </ul>
  */
-@Tag(name = "Mock端点管理")
+@BizApi(tags = { "Mock端点管理" })
 @RestController
 @RequestMapping("/api/mock")
 public class MockEndpointController {
@@ -45,7 +43,7 @@ public class MockEndpointController {
      *
      * @return 包含 success、data 的结果 Map；data 为有效 Mock 端点列表
      */
-    @Operation(summary = "Mock端点列表")
+    
     @GetMapping("/list")
     @BizApi(summary = "查询全部有效 Mock 端点", description = "查询全部有效 Mock 端点。", tags = { "z-script" })
     public Map<String, Object> list() {
@@ -62,7 +60,7 @@ public class MockEndpointController {
      * @param mockCode Mock 端点编码
      * @return 存在时返回 success=true 与 data；不存在时返回 success=false 与提示信息
      */
-    @Operation(summary = "Mock端点详情")
+    
     @GetMapping("/byCode")
     @BizApi(summary = "按 mockCode 查询 Mock 端点详情", description = "按 mockCode 查询 Mock 端点详情。", tags = { "z-script" })
     public Map<String, Object> get(@RequestParam @BizParam(name = "mockCode", type = BizField.FieldType.STRING, description = "Mock 端点编码", position = BizParam.Position.QUERY) String mockCode) {
@@ -84,7 +82,7 @@ public class MockEndpointController {
      * @param endpoint Mock 端点实体
      * @return 成功时返回 success=true、data 与可访问路径；失败时返回 success=false 与提示信息
      */
-    @Operation(summary = "创建Mock端点")
+    
     @PostMapping
     @BizApi(summary = "创建 Mock 端点。若未指定 mockCode，会自动生成", description = "创建 Mock 端点。若未指定 mockCode，会自动生成。", tags = { "z-script" })
     public Map<String, Object> create(@RequestBody @BizParam(name = "endpoint", type = BizField.FieldType.STRING, description = "Mock 端点实体", position = BizParam.Position.BODY) MockEndpoint endpoint) {
@@ -106,7 +104,7 @@ public class MockEndpointController {
      * @param endpoint 待写入的 Mock 端点实体
      * @return 成功时返回 success=true；端点不存在时返回 success=false 与提示信息
      */
-    @Operation(summary = "更新Mock端点")
+    
     @PutMapping
     @BizApi(summary = "按 mockCode 更新 Mock 端点", description = "按 mockCode 更新 Mock 端点。", tags = { "z-script" })
     public Map<String, Object> update(@RequestParam @BizParam(name = "mockCode", type = BizField.FieldType.STRING, description = "目标 Mock 端点编码", position = BizParam.Position.QUERY) String mockCode, @RequestBody @BizParam(name = "endpoint", type = BizField.FieldType.STRING, description = "待写入的 Mock 端点实体", position = BizParam.Position.BODY) MockEndpoint endpoint) {
@@ -129,7 +127,7 @@ public class MockEndpointController {
      * @param mockCode 目标 Mock 端点编码
      * @return success 表示是否删除成功
      */
-    @Operation(summary = "删除Mock端点")
+    
     @DeleteMapping
     @BizApi(summary = "按 mockCode 删除 Mock 端点", description = "按 mockCode 删除 Mock 端点。", tags = { "z-script" })
     public Map<String, Object> delete(@RequestParam @BizParam(name = "mockCode", type = BizField.FieldType.STRING, description = "目标 Mock 端点编码", position = BizParam.Position.QUERY) String mockCode) {
@@ -146,7 +144,7 @@ public class MockEndpointController {
      * @param status   目标状态值
      * @return 端点存在时返回 success=true 与提示信息；不存在时返回 success=false
      */
-    @Operation(summary = "启用/禁用Mock端点")
+    
     @PostMapping("/toggle")
     @BizApi(summary = "切换 Mock 端点的启用状态。status=1 启用，status=0 禁用", description = "切换 Mock 端点的启用状态。status=1 启用，status=0 禁用。", tags = { "z-script" })
     public Map<String, Object> toggle(@RequestParam @BizParam(name = "mockCode", type = BizField.FieldType.STRING, description = "目标 Mock 端点编码", position = BizParam.Position.QUERY) String mockCode, @RequestParam @BizParam(name = "status", type = BizField.FieldType.INTEGER, description = "目标状态值", position = BizParam.Position.QUERY) Integer status) {

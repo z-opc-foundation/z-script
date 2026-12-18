@@ -6,8 +6,6 @@ import com.zifang.z.meta.api.annotation.BizField;
 import com.zifang.z.meta.api.annotation.BizParam;
 import com.zifang.z.script.core.domain.entity.MockRequestLog;
 import com.zifang.z.script.core.domain.mapper.MockRequestLogMapper;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,7 +28,7 @@ import java.util.Map;
  *   <li>按 mockCode 的响应时间分布</li>
  * </ul>
  */
-@Tag(name = "Mock-请求日志")
+@BizApi(tags = { "Mock-请求日志" })
 @RestController
 @RequestMapping("/api/mock-platform/request-logs")
 public class MockRequestLogController {
@@ -47,7 +45,7 @@ public class MockRequestLogController {
      * @param limit    返回条数上限，默认 50
      * @return MockRequestLog 列表
      */
-    @Operation(summary = "请求日志列表")
+    
     @GetMapping("/list")
     @BizApi(summary = "查询最近的请求日志，支持按路径、mockCode、matched 过滤；limit 最大 500", description = "查询最近的请求日志，支持按路径、mockCode、matched 过滤；limit 最大 500。", tags = { "z-script" })
     public Object list(@RequestParam(required = false) @BizParam(name = "path", type = BizField.FieldType.STRING, description = "路径模糊匹配，可选", position = BizParam.Position.QUERY) String path,
@@ -81,7 +79,7 @@ public class MockRequestLogController {
      * @param limit 返回条数上限，默认 20
      * @return MockRequestLog 列表
      */
-    @Operation(summary = "按路径查询请求日志")
+    
     @GetMapping("/by-path")
     @BizApi(summary = "按请求路径维度查询历史日志，limit 最大 200", description = "按请求路径维度查询历史日志，limit 最大 200。", tags = { "z-script" })
     public Object byPath(@RequestParam @BizParam(name = "path", type = BizField.FieldType.STRING, description = "请求路径", position = BizParam.Position.QUERY) String path,
@@ -95,7 +93,7 @@ public class MockRequestLogController {
      *
      * @return 包含 total、matched、unmatched、byMockCode 的 Map
      */
-    @Operation(summary = "请求日志统计概览")
+    
     @GetMapping("/stats")
     @BizApi(summary = "请求日志统计概览：总数、匹配数、未匹配数以及按 mockCode 的耗时分布（Top 20）", description = "请求日志统计概览：总数、匹配数、未匹配数以及按 mockCode 的耗时分布（Top 20）。", tags = { "z-script" })
     public Object stats() {
@@ -113,7 +111,7 @@ public class MockRequestLogController {
      * @param keepLast 保留的最近条数，可选，默认 1000
      * @return 包含 success、deleted、remaining 的结果 Map
      */
-    @Operation(summary = "清理过期请求日志")
+    
     @DeleteMapping("/clear")
     @BizApi(summary = "清理过期日志，仅保留最近 N 条（按 id 降序）。keepLast 缺省 1000", description = "清理过期日志，仅保留最近 N 条（按 id 降序）。keepLast 缺省 1000。", tags = { "z-script" })
     public Object clear(@RequestParam(required = false) @BizParam(name = "keepLast", type = BizField.FieldType.INTEGER, description = "保留的最近条数，可选，默认 1000", position = BizParam.Position.QUERY) Integer keepLast) {

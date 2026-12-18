@@ -7,8 +7,6 @@ import com.zifang.z.meta.api.annotation.BizParam;
 import com.zifang.z.script.core.domain.entity.MockEndpoint;
 import com.zifang.z.script.core.domain.mapper.MockEndpointMapper;
 import com.zifang.z.script.engine.ApiSpecParser;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,7 +26,7 @@ import java.util.*;
  *   <li>GET  /api/mock-platform/openapi/sample       — 返回 OpenAPI 3.x / Swagger 2 / Postman 示例文本</li>
  * </ul>
  */
-@Tag(name = "Mock-开放API")
+@BizApi(tags = { "Mock-开放API" })
 @RestController
 @RequestMapping("/api/mock-platform/openapi")
 public class MockOpenApiController {
@@ -67,7 +65,7 @@ public class MockOpenApiController {
      * @param body 请求体，包含 key {@code content}
      * @return 成功时返回 success=true、format、count 与 endpoints 列表；失败时返回 success=false 与错误信息
      */
-    @Operation(summary = "解析OpenAPI/Swagger/Postman内容")
+    
     @PostMapping("/parse")
     @BizApi(summary = "仅解析 OpenAPI / Swagger / Postman 内容，不入库", description = "仅解析 OpenAPI / Swagger / Postman 内容，不入库。", tags = { "z-script" })
     public Object parse(@RequestBody @BizParam(name = "body", type = BizField.FieldType.JSON, description = "请求体，包含 key {@code content}", position = BizParam.Position.BODY) Map<String, String> body) {
@@ -99,7 +97,7 @@ public class MockOpenApiController {
      * @param body 请求体，包含 {@code content}；可选 {@code selected}、{@code envCode}、{@code projectCode}、{@code defaultResponse}、{@code defaultStatus}、{@code priority}、{@code tagPrefix}
      * @return 成功时返回 success=true、imported、failed 与 mockCodes 列表；解析失败时返回 success=false 与错误信息
      */
-    @Operation(summary = "批量导入为Mock端点")
+    
     @PostMapping("/import-batch")
     @BizApi(summary = "解析内容后批量入库为 MockEndpoint。可通过 selected 指定需要导入的端点子集", description = "解析内容后批量入库为 MockEndpoint。可通过 selected 指定需要导入的端点子集。", tags = { "z-script" })
     public Object importBatch(@RequestBody @BizParam(name = "body", type = BizField.FieldType.JSON, description = "请求体，包含 {@code content}；可选 {@code selected}、{@code envCode}、{@code projectCode}、{@code defaultResponse}、{@code defaultStatus}、{@code priority}、{@code tagPrefix}", position = BizParam.Position.BODY) Map<String, Object> body) {
@@ -183,7 +181,7 @@ public class MockOpenApiController {
      * @param format 指定示例格式：{@code openapi3}（默认）、{@code swagger2} 或 {@code postman}
      * @return 包含 success、format、content 的 Map
      */
-    @Operation(summary = "获取示例文本")
+    
     @GetMapping("/sample")
     @BizApi(summary = "返回内置的 OpenAPI 3 / Swagger 2 / Postman 示例文本，用于前端编辑器或自测", description = "返回内置的 OpenAPI 3 / Swagger 2 / Postman 示例文本，用于前端编辑器或自测。", tags = { "z-script" })
     public Object sample(@RequestParam(defaultValue = "openapi3") @BizParam(name = "format", type = BizField.FieldType.STRING, description = "指定示例格式：{@code openapi3}（默认）、{@code swagger2} 或 {@code postman}", position = BizParam.Position.QUERY) String format) {

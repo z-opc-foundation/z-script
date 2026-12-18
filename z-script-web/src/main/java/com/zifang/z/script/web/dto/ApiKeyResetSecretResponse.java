@@ -1,22 +1,24 @@
 package com.zifang.z.script.web.dto;
 
-import io.swagger.v3.oas.annotations.media.Schema;
+import com.zifang.z.meta.api.annotation.BizField;
+import com.zifang.z.meta.api.annotation.BizModel;
+
 
 /**
  * 重置 Secret 响应 DTO.
  * <p>
  * 包含重置后的明文 secret 及提示信息.
  */
-@Schema(description = "重置 API Key Secret 响应")
+@BizModel(name = "重置 API Key Secret 响应", module = "z-script", description = "重置 API Key Secret 响应")
 public class ApiKeyResetSecretResponse {
 
-    @Schema(description = "API Key ID")
+    @BizField(name = "API Key ID", type = BizField.FieldType.INTEGER)
     private Long id;
 
-    @Schema(description = "新明文 Secret（旧 Secret 立即失效）")
+    @BizField(name = "新明文 Secret（旧 Secret 立即失效）", type = BizField.FieldType.STRING)
     private String plainSecret;
 
-    @Schema(description = "Secret 重置提示")
+    @BizField(name = "Secret 重置提示", type = BizField.FieldType.STRING)
     private String secretHint;
 
     public ApiKeyResetSecretResponse() {

@@ -7,8 +7,6 @@ import com.zifang.z.script.core.domain.entity.Script;
 import com.zifang.z.script.core.domain.service.ScriptService;
 import com.zifang.z.script.engine.ExecutionResult;
 import com.zifang.z.script.engine.ScriptEngine;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,7 +28,7 @@ import java.util.Map;
  *   <li>返回 ScriptEngine.execute() 的结果 (data / errorMessage / durationMs)</li>
  * </ul>
  */
-@Tag(name = "脚本 HTTP 暴露")
+@BizApi(tags = { "脚本 HTTP 暴露" })
 @RestController
 @RequestMapping("/api/script-run")
 public class ScriptHttpDispatchController {
@@ -50,7 +48,6 @@ public class ScriptHttpDispatchController {
      * @param bodyParams  请求体参数（与 queryParams 合并）
      * @return 包含 success、data、errorMessage、durationMs 的结果 Map
      */
-    @Operation(summary = "调用已发布为 HTTP 的脚本")
     @RequestMapping("/{scriptCode}/**")
     @BizApi(summary = "调用已发布为 HTTP 的脚本。queryParams 与 bodyParams 合并为执行参数（body 优先）", description = "调用已发布为 HTTP 的脚本。queryParams 与 bodyParams 合并为执行参数（body 优先）。", tags = { "z-script" })
     public Map<String, Object> run(@PathVariable @BizParam(name = "scriptCode", type = BizField.FieldType.STRING, description = "脚本编码", position = BizParam.Position.PATH) String scriptCode,
@@ -98,7 +95,6 @@ public class ScriptHttpDispatchController {
      * @param params     POST Body 参数
      * @return 与 {@link #run} 一致的结果 Map
      */
-    @Operation(summary = "简化版: 直接 POST 参数调用")
     @PostMapping("/{scriptCode}")
     @BizApi(summary = "简化版：直接以 POST Body 作为参数调用已发布为 HTTP 的脚本", description = "简化版：直接以 POST Body 作为参数调用已发布为 HTTP 的脚本。", tags = { "z-script" })
     public Map<String, Object> runPost(@PathVariable @BizParam(name = "scriptCode", type = BizField.FieldType.STRING, description = "脚本编码", position = BizParam.Position.PATH) String scriptCode,
@@ -114,7 +110,6 @@ public class ScriptHttpDispatchController {
      * @param params     URL 查询参数
      * @return 与 {@link #run} 一致的结果 Map
      */
-    @Operation(summary = "GET 形式调用 (参数走 query string)")
     @GetMapping("/{scriptCode}")
     @BizApi(summary = "简化版：GET 形式调用已发布为 HTTP 的脚本，参数走 query string", description = "简化版：GET 形式调用已发布为 HTTP 的脚本，参数走 query string。", tags = { "z-script" })
     public Map<String, Object> runGet(@PathVariable @BizParam(name = "scriptCode", type = BizField.FieldType.STRING, description = "脚本编码", position = BizParam.Position.PATH) String scriptCode,

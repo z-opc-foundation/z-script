@@ -33,7 +33,7 @@
 
 ## 🎯 能力清单
 
-每一条都对应到仓里真实的类或端点（`z-script-web` 下实测 20 个 Controller，`z-script-scene-http` 再加 1 个，共 21 个）：
+每一条都对应到仓里真实的类或端点（`z-script-web` 下实测 21 个 Controller，`z-script-scene-http` 再加 1 个，共 22 个）：
 
 | 能力 | 入口 | 说明 |
 |------|------|------|
@@ -89,7 +89,7 @@ z-script/
 ├── pom.xml                     # 聚合 POM：parent z-boot-parent:1.2.4，<revision>=1.0.3 统一版本
 ├── z-script-core/              # 领域层：17 张表的实体 + MyBatis-Plus Mapper + Service（App/ApiKey/Script/Version/Tag/Quota/InvokeLog/Mock*）
 ├── z-script-engine/            # 引擎层：ScriptEngine + sandbox/{El,Groovy}Sandbox、MockEngine、Assertion、Recorder/Playback、FaultInjection、ScriptMcpAdapter
-├── z-script-web/               # Starter 层：20 个 Controller + ApiKeyAuthInterceptor + 自动装配（spring.factories）
+├── z-script-web/               # Starter 层：21 个 Controller + ApiKeyAuthInterceptor + 自动装配（spring.factories）
 ├── z-script-scene/             # 聚合 pom
 │   └── z-script-scene-http/    # HTTP 链路编排：HttpChainExecutor + /api/scene-http
 ├── z-script-admin/             # 可执行单体（内嵌 SPA，exec classifier）；留 reactor 但 maven.deploy.skip=true
@@ -115,7 +115,7 @@ z-script/
 | 持久层 | MyBatis-Plus 3.5.7 + mybatis 3.5.16 + Druid 1.2.23（均由地板传递，本仓不钉版本） |
 | 数据库 | MySQL 8（`mysql-connector-j` 8.4.0） |
 | 脚本引擎 | Groovy 3.0.9、luaj-jse 3.0.1、spring-expression（SpEL）；`API_BRIDGE` 走 `DynamicApiExecutor` |
-| 接口文档 | 直接依赖只有 `swagger-annotations` 2.2.8；Knife4j 4.1.0 / springdoc-openapi 1.6.15 是 `z-boot-web-starter` 的传递依赖，升级上游会跟着动 |
+| 接口文档 | 由 z-meta 自研 OpenAPI 提供（`@Biz*` 注解 + `z-meta-openapi`，端点 `/api/meta/openapi.json` 与 `/api/meta/openapi-ui/`），不再依赖 swagger-annotations/Knife4j/springdoc |
 | 测试 | JUnit 5.11.4 + platform 1.11.4 + surefire 3.5.4 —— 本仓刻意钉死（父链供 5.9.3 / 2.22.2，混旧 platform 会让 surefire 在 forked JVM 抛 `NoSuchMethodError`） |
 | 前端 | React 18 + antd 5 + Vite 5（`_frontend/`，独立 npm 工程）；构建期 `frontend-maven-plugin` 1.15.0 自装 node `v18.17.0` / npm `9.6.7` |
 | 构建 / 发布 | Maven（flatten `oss` 模式 + `central` profile：source/javadoc/GPG/central-publishing 0.7.0）· Docker / k8s |
@@ -147,7 +147,7 @@ mysql -h127.0.0.1 -P3306 -uroot z_script < _doc/002_deploy/init.sql   # 幂等�
 ```bash
 java -jar z-script-admin/target/z-script-admin-1.0.3-exec.jar \
     --z.base.db.script.host=127.0.0.1 --z.base.db.script.username=root
-# 控制台 http://localhost:8086/script/ · Knife4j /script/doc.html · /script/swagger-ui/index.html · /script/v3/api-docs
+# 控制台 http://localhost:8086/script/ · 自研 OpenAPI UI /script/api/meta/openapi-ui/ · /script/api/meta/openapi.json
 ```
 
 没有 MySQL 时先用 compose 起个试用库：`cd deploy && docker compose --profile with-db up -d`（库落在 `127.0.0.1:13306`，自动跑 init.sql），

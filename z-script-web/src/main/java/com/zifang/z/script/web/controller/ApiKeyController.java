@@ -15,8 +15,6 @@ import com.zifang.z.script.web.dto.ApiKeyManageVO;
 import com.zifang.z.script.web.dto.ApiKeyResetSecretResponse;
 import com.zifang.z.script.web.dto.PageResult;
 import com.zifang.z.script.web.support.ApiKeyAccessGuard;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
@@ -41,7 +39,7 @@ import java.util.List;
  * 写端点（重置 Secret / 启用 / 禁用 / 删除）同样补了归属校验 ——
  * 不补的话，「重置别人的 Key 的 Secret」是一条等价旁路：改完就把别人的明文 Secret 拿走了。
  */
-@Tag(name = "API Key 管理")
+@BizApi(tags = { "API Key 管理" })
 @RestController
 @RequestMapping("/api/script/api-key")
 public class ApiKeyController {
@@ -49,7 +47,7 @@ public class ApiKeyController {
     @Resource
     private ApiKeyService apiKeyService;
 
-    @Operation(summary = "分页查询 API Key（脱敏 + 只出本应用的 Key）")
+    
     @GetMapping("/page")
     @BizApi(summary = "page", description = "", tags = { "z-script" })
     public Result<PageResult<ApiKeyManageVO>> page(
@@ -104,7 +102,7 @@ public class ApiKeyController {
         return Result.success(PageResult.of(page, records));
     }
 
-    @Operation(summary = "查询所有启用的 Key（脱敏 + 只出本应用的 Key）")
+    
     @GetMapping("/list-enabled")
     @BizApi(summary = "listEnabled", description = "", tags = { "z-script" })
     public Result<List<ApiKeyManageVO>> listEnabled(HttpServletRequest request) {
@@ -124,7 +122,7 @@ public class ApiKeyController {
         return Result.success(out);
     }
 
-    @Operation(summary = "创建 API Key (返回明文 secret 仅 1 次, 必须立即保存)")
+    
     @PostMapping
     @BizApi(summary = "create", description = "", tags = { "z-script" })
     public Result<ApiKeyCreateResponse> create(@RequestBody @BizParam(name = "body", type = BizField.FieldType.STRING, description = "", position = BizParam.Position.BODY) java.util.Map<String, String> body) {
@@ -153,7 +151,6 @@ public class ApiKeyController {
         return Result.success(out);
     }
 
-    @Operation(summary = "重置 Secret（只能重置本应用的 Key）")
     @PostMapping("/{id}/reset-secret")
     @BizApi(summary = "resetSecret", description = "", tags = { "z-script" })
     public Result<ApiKeyResetSecretResponse> resetSecret(@PathVariable @BizParam(name = "id", type = BizField.FieldType.INTEGER, description = "", position = BizParam.Position.PATH) Long id, HttpServletRequest request) {
@@ -176,7 +173,6 @@ public class ApiKeyController {
         return Result.success(out);
     }
 
-    @Operation(summary = "启用（只能改本应用的 Key）")
     @PostMapping("/{id}/enable")
     @BizApi(summary = "enable", description = "", tags = { "z-script" })
     public Result<Boolean> enable(@PathVariable @BizParam(name = "id", type = BizField.FieldType.INTEGER, description = "", position = BizParam.Position.PATH) Long id, HttpServletRequest request) {
@@ -187,7 +183,6 @@ public class ApiKeyController {
         return Result.success(apiKeyService.enable(id));
     }
 
-    @Operation(summary = "禁用（只能改本应用的 Key）")
     @PostMapping("/{id}/disable")
     @BizApi(summary = "disable", description = "", tags = { "z-script" })
     public Result<Boolean> disable(@PathVariable @BizParam(name = "id", type = BizField.FieldType.INTEGER, description = "", position = BizParam.Position.PATH) Long id, HttpServletRequest request) {
@@ -198,7 +193,6 @@ public class ApiKeyController {
         return Result.success(apiKeyService.disable(id));
     }
 
-    @Operation(summary = "删除（只能删本应用的 Key）")
     @DeleteMapping("/{id}")
     @BizApi(summary = "delete", description = "", tags = { "z-script" })
     public Result<Boolean> delete(@PathVariable @BizParam(name = "id", type = BizField.FieldType.INTEGER, description = "", position = BizParam.Position.PATH) Long id, HttpServletRequest request) {
@@ -209,7 +203,6 @@ public class ApiKeyController {
         return Result.success(apiKeyService.removeById(id));
     }
 
-    @Operation(summary = "详情（脱敏 + 只出本应用的 Key）")
     @GetMapping("/{id}")
     @BizApi(summary = "get", description = "", tags = { "z-script" })
     public Result<ApiKeyManageVO> get(@PathVariable @BizParam(name = "id", type = BizField.FieldType.INTEGER, description = "", position = BizParam.Position.PATH) Long id, HttpServletRequest request) {

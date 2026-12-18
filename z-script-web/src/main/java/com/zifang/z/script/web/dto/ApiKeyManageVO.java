@@ -1,7 +1,9 @@
 package com.zifang.z.script.web.dto;
 
+import com.zifang.z.meta.api.annotation.BizField;
+import com.zifang.z.meta.api.annotation.BizModel;
+
 import com.zifang.z.script.core.domain.entity.ApiKeyDO;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.Date;
 
@@ -24,46 +26,46 @@ import java.util.Date;
  *
  * @see com.zifang.z.script.web.support.ApiKeyAccessGuard
  */
-@Schema(description = "API Key 管理面出参（脱敏：apiKey 只给掩码，无 api_secret_hash）")
+@BizModel(name = "ApiKeyManageVO", module = "z-script", description = "API Key 管理面出参（脱敏：apiKey 只给掩码，无 api_secret_hash）")
 public class ApiKeyManageVO {
 
-    @Schema(description = "主键")
+    @BizField(name = "主键", type = BizField.FieldType.INTEGER)
     private Long id;
 
-    @Schema(description = "API Key 标识（掩码，非可用凭据）")
+    @BizField(name = "API Key 标识（掩码，非可用凭据）", type = BizField.FieldType.STRING)
     private String apiKey;
 
-    @Schema(description = "归属应用 id（存量数据可能为 NULL）")
+    @BizField(name = "归属应用 id（存量数据可能为 NULL）", type = BizField.FieldType.INTEGER)
     private Long appId;
 
-    @Schema(description = "归属应用名（归属判定主键）")
+    @BizField(name = "归属应用名（归属判定主键）", type = BizField.FieldType.STRING)
     private String appName;
 
-    @Schema(description = "创建人 ID（建 Key 时由请求方自填，非可信身份，仅展示用）")
+    @BizField(name = "创建人 ID（建 Key 时由请求方自填，非可信身份，仅展示用）", type = BizField.FieldType.STRING)
     private String ownerId;
 
-    @Schema(description = "权限范围 ALL / READ_ONLY / SPECIFIC")
+    @BizField(name = "权限范围 ALL / READ_ONLY / SPECIFIC", type = BizField.FieldType.STRING)
     private String scope;
 
-    @Schema(description = "状态 1=启用 0=禁用")
+    @BizField(name = "状态 1=启用 0=禁用", type = BizField.FieldType.INTEGER)
     private Integer status;
 
-    @Schema(description = "过期时间（NULL=永不过期）")
+    @BizField(name = "过期时间（NULL=永不过期）", type = BizField.FieldType.DATETIME)
     private Date expireAt;
 
-    @Schema(description = "最后一次调用时间")
+    @BizField(name = "最后一次调用时间", type = BizField.FieldType.DATETIME)
     private Date lastUsedAt;
 
-    @Schema(description = "累计调用次数")
+    @BizField(name = "累计调用次数", type = BizField.FieldType.INTEGER)
     private Long totalCalls;
 
-    @Schema(description = "备注")
+    @BizField(name = "备注", type = BizField.FieldType.STRING)
     private String description;
 
-    @Schema(description = "创建时间")
+    @BizField(name = "创建时间", type = BizField.FieldType.DATETIME)
     private Date createTime;
 
-    @Schema(description = "租户编码")
+    @BizField(name = "租户编码", type = BizField.FieldType.STRING)
     private String tenantCode;
 
     public ApiKeyManageVO() {
