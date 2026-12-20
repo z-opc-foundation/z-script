@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.zifang.util.core.lang.StringUtil;
 import com.zifang.z.meta.api.annotation.BizField;
 import com.zifang.z.meta.api.annotation.BizModel;
 
@@ -121,7 +122,7 @@ public class ScriptVersionDO {
     }
 
     public String getVersionNoStr() {
-        return versionNo == null ? null : String.valueOf(versionNo);
+        return StringUtil.toString(versionNo);
     }
 
     public String getSourceCode() {
