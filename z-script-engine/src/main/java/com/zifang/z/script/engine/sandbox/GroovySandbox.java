@@ -22,6 +22,7 @@ import org.codehaus.groovy.control.messages.SyntaxErrorMessage;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import com.zifang.util.core.lang.ExceptionUtil;
 
 /**
  * Groovy 沙箱 (D03 · FEATURE055)。
@@ -98,14 +99,6 @@ public class GroovySandbox {
         return false;
     }
 
-    private static String rootMessage(Throwable t) {
-        Throwable c = t;
-        while (c.getCause() != null) {
-            c = c.getCause();
-        }
-        return c.getMessage();
-    }
-
     public Object eval(String sourceCode, Map<String, Object> bindings) {
         CompilerConfiguration config = buildConfig();
         Binding binding = new Binding();
@@ -124,7 +117,7 @@ public class GroovySandbox {
             // 编译期由 SecureAST/MethodNameGuard 抛出的 SecurityException 会被包进
             // MultipleCompilationErrorsException 或 GroovyBugError(属 Error), 需顺链路探测。
             if (containsSecurity(t)) {
-                throw new ScriptSecurityException("脚本被沙箱拦截: " + rootMessage(t), t);
+                throw new ScriptSecurityException("脚本被沙箱拦截: " + ExceptionUtil.rootMessage(t), t);
             }
             if (t instanceof RuntimeException) {
                 throw (RuntimeException) t;
