@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+import com.zifang.util.core.lang.NumberUtil;
 
 /**
  * 响应断言引擎
@@ -204,19 +205,17 @@ public class AssertionEngine {
     }
 
     private int toInt(Object o, int def) {
-        try {
-            return Integer.parseInt(o.toString());
-        } catch (Exception e) {
+        if (o == null) {
             return def;
         }
+        return NumberUtil.toInt(o.toString(), def);
     }
 
     private long toLong(Object o, long def) {
-        try {
-            return Long.parseLong(o.toString());
-        } catch (Exception e) {
+        if (o == null) {
             return def;
         }
+        return NumberUtil.toLong(o.toString(), def);
     }
 
     public static class AssertionResult {

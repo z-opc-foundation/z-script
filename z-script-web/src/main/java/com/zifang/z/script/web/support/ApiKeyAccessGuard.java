@@ -3,6 +3,7 @@ package com.zifang.z.script.web.support;
 import com.zifang.z.script.core.domain.entity.ApiKeyDO;
 
 import jakarta.servlet.http.HttpServletRequest;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * API Key 管理面的「角色 / 归属」判定 (TASK-20260925-031)。
@@ -118,6 +119,6 @@ public final class ApiKeyAccessGuard {
     }
 
     private static String trim(String s) {
-        return s == null ? "" : s.trim();
+        return StringUtil.trimToEmpty(s);
     }
 }

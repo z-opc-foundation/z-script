@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * HTTP 链路执行入口（REST 控制器）。
@@ -40,7 +41,7 @@ public class HttpChainController {
     private HttpChainExecutor executor;
 
     private static String asString(Object o) {
-        return o == null ? null : o.toString();
+        return StringUtil.toString(o);
     }
 
     /**

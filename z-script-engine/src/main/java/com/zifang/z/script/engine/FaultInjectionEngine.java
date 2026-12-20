@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import com.zifang.util.core.lang.NumberUtil;
 
 /**
  * Mock 故障注入引擎
@@ -131,12 +132,7 @@ public class FaultInjectionEngine {
         if (o == null) {
             return def;
         }
-
-        try {
-            return Integer.parseInt(o.toString());
-        } catch (Exception e) {
-            return def;
-        }
+        return NumberUtil.toInt(o.toString(), def);
     }
 
     /**
