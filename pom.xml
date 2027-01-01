@@ -24,7 +24,7 @@
 
     <name>z-script :: root</name>
     <description>
-        Z-Script: DSL 脚本平台 (Groovy / JS / Lua / EL / SQL 沙箱执行 + 版本化 + 标签 + 配额 + 调用审计)
+        Z-Script: DSL 脚本平台 (Groovy / JS / Lua / ZLANG / SQL 沙箱执行 + 版本化 + 标签 + 配额 + 调用审计)
         与 Mock 平台 (接口 Mock / 录制回放 / 场景编排 / 故障注入 / HTTP 多步链路),
         脚本可一键暴露为 HTTP 接口与 MCP Tool。
         Script Platform + Mock Server
@@ -89,6 +89,7 @@
         <!-- 与父链**不同值**、刻意留着的两格：junit/platform 只能按坐标写直接 <dependency> 条目
              （import 进来的 BOM 顶不过继承来的直接 DM），surefire 靠本仓 <build><plugins> 里那条
              带显式版本的直接声明顶过继承来的 pluginManagement。逐条理由见下面 DM 与 build 的注释。 -->
+        <luaj.version>3.0.1</luaj.version>
         <junit.version>5.11.4</junit.version>
         <junit-platform.version>1.11.4</junit-platform.version>
         <maven-surefire-plugin.version>3.5.4</maven-surefire-plugin.version>
@@ -122,17 +123,42 @@
             <dependency>
                 <groupId>io.github.yuku123</groupId>
                 <artifactId>z-util-core</artifactId>
-                <version>1.2.17</version>
+                <version>1.2.23</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
                 <artifactId>z-util-parser-json</artifactId>
-                <version>1.2.17</version>
+                <version>1.2.23</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
                 <artifactId>z-util-dsl-kernel</artifactId>
-                <version>1.2.17</version>
+                <version>1.2.23</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-util-expr-zlang</artifactId>
+                <version>1.2.23</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-util-expr-sql</artifactId>
+                <version>1.2.23</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-util-expr-js</artifactId>
+                <version>1.2.23</version>
+            </dependency>
+            <dependency>
+                <groupId>org.luaj</groupId>
+                <artifactId>luaj-jse</artifactId>
+                <version>${luaj.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-util-http</artifactId>
+                <version>1.2.23</version>
             </dependency>
             <!-- JUnit 5.11.4 / platform 1.11.4：与父链**不同值**、刻意留着（地板 1.0.19 的 junit-bom
                  是 5.9.3）。必须写成按坐标的**直接**条目：import 进来的 BOM 顶不过从 parent 继承来的

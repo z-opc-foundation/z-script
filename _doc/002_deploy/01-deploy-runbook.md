@@ -229,4 +229,4 @@ invoke_params, invoke_status, http_status, duration_ms, error_message, invoked_a
 | 带 body 的签名请求全 401 `INVALID_SIGNATURE`       | 已知限制：服务端不读 body，见「鉴权」小节                                       |
 | 429 `QUOTA_EXCEEDED`                      | 默认 60/分、10000/天（`z_script_quota`），看 `Retry-After`            |
 | 调用日志为空                                    | 异步线程写失败会吞异常；先确认 `z_script_invoke_log` 可写，再看 root 日志级别         |
-| 发布后 `/script/run/{code}` 404               | 脚本被 `unpublish`（`exposeAs=NONE`），或 `dslType` 不在 EL/GROOVY/LUA/SQL/MOCK/API_BRIDGE 内 |
+| 发布后 `/script/run/{code}` 404               | 脚本被 `unpublish`（`exposeAs=NONE`），或 `dslType` 不在 ZLANG/GROOVY/LUA/SQL/MOCK/API_BRIDGE 内 |

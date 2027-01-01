@@ -23,7 +23,7 @@ z-script（脚本平台 + Mock 平台）跨仓唯一前端面：把「脚本列�
 
 | 视图 | 源文件 | props | 能力 |
 |------|--------|-------|------|
-| 脚本列表 | `ScriptListView.jsx` | `scripts` / `loading` / `onRun` / `onPublish` / `title` | 脚本编码、名称、DSL（GROOVY/JS/LUA/EL/SQL）、暴露方式、版本 |
+| 脚本列表 | `ScriptListView.jsx` | `scripts` / `loading` / `onRun` / `onPublish` / `title` | 脚本编码、名称、DSL（ZLANG/GROOVY/JS/LUA/SQL）、暴露方式、版本 |
 | 版本 / 灰度 | `ScriptVersionView.jsx` | `selectedScriptId` / `versions` / `loading` / 回调 | 版本号、状态（生产/灰度/草稿/下线）、灰度比例、是否当前版本、changelog |
 | 场景 / 状态机 | `ScenarioView.jsx` | `request` | 场景列表、实例状态、端点、用例、删除 / 重置实例 |
 | 录制 / 回放 | `RecordingView.jsx` | `request` | 录制列表、请求明细、开始 / 停止录制、回放、比对、导入 |
@@ -113,7 +113,7 @@ import {routes, appMeta, ComponentDocPage} from '@yuku123/z-script-component/pag
 
 ### 4.1 脚本列表
 
-展示脚本编码、名称、DSL、暴露方式、版本。DSL 配色：GROOVY 紫 / JS 蓝 / LUA 红 / EL 绿 / SQL 橙。
+展示脚本编码、名称、DSL、暴露方式、版本。DSL 配色：GROOVY 紫 / JS 蓝 / LUA 红 / ZLANG 绿 / SQL 橙。
 「暴露方式」列只在真按 HTTP / BOTH 暴露时才带上 `httpPath` —— 取消发布后 `httpPath` 仍留在库里
 （MyBatis-Plus `updateById` 不写 null），不判一下会出现「NONE /demo/hello」这种脏显示。
 

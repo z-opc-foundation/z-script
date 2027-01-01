@@ -27,7 +27,7 @@ export { default as MockEndpointListView } from './MockEndpointListView';
 纯只读列表可直接复用。
 
 着色映射（写死在组件里，超出 key 走 `default`）：
-`dslType` 支持 `GROOVY` / `JS` / `LUA` / `EL` / `SQL`；`method` 支持
+`dslType` 支持 `ZLANG` / `GROOVY` / `JS` / `LUA` / `SQL`；`method` 支持
 `GET` / `POST` / `PUT` / `DELETE` / `PATCH`。
 
 ## 目录结构

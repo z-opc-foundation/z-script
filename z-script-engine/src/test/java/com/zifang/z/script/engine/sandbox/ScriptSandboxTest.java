@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class ScriptSandboxTest {
 
     private final GroovySandbox groovy = new GroovySandbox(SandboxPolicy.defaultPolicy());
-    private final ElSandbox el = new ElSandbox();
+    private final ZLangSandbox zlang = new ZLangSandbox();
 
     // ---------------------------------------------------------------------
     // 1. 正常脚本放行
@@ -48,10 +48,10 @@ public class ScriptSandboxTest {
     }
 
     @Test
-    public void el_allows_property_and_instance_method() {
+    public void zlang_allows_property_and_instance_method() {
         Map<String, Object> p = new HashMap<>();
         p.put("name", "world");
-        Object r = el.eval("'hello ' + #name.toUpperCase()", p);
+        Object r = zlang.eval("'hello ' + #name.toUpperCase()", p);
         assertEquals("hello WORLD", r);
     }
 
@@ -104,21 +104,30 @@ public class ScriptSandboxTest {
     }
 
     // ---------------------------------------------------------------------
-    // 2b. 危险操作拦截 (SpEL)
+    // 2b. 危险操作拦截 (ZLANG)
     // ---------------------------------------------------------------------
 
     @Test
-    public void el_blocks_type_reference_rce() {
-        // SimpleEvaluationContext 结构上不支持 T() 类型引用
+    public void zlang_blocks_type_reference_rce() {
+        // ZLang 表达式模式没有 T() 类型引用
         assertThrows(RuntimeException.class,
-                () -> el.eval("T(java.lang.Runtime).getRuntime().exec('id')", new HashMap<>()));
+                () -> zlang.eval("T(java.lang.Runtime).getRuntime().exec('id')", new HashMap<>()));
     }
 
     @Test
-    public void el_blocks_constructor() {
-        // SimpleEvaluationContext 不支持构造器
+    public void zlang_blocks_constructor() {
+        // ZLang 表达式模式不支持 new 构造器
         assertThrows(RuntimeException.class,
-                () -> el.eval("new java.lang.ProcessBuilder('id').start()", new HashMap<>()));
+                () -> zlang.eval("new java.lang.ProcessBuilder('id').start()", new HashMap<>()));
+    }
+
+    @Test
+    public void zlang_blocks_host_bean_reflection() {
+        // hostAccess=false：宿主 bean 属性/方法不可反射访问
+        Map<String, Object> p = new HashMap<>();
+        p.put("obj", new java.util.ArrayList<>(java.util.Arrays.asList("a", "b")));
+        assertThrows(ScriptSecurityException.class,
+                () -> zlang.eval("#obj.getClass()", p));
     }
 
     // ---------------------------------------------------------------------
@@ -145,7 +154,7 @@ public class ScriptSandboxTest {
     }
 
     // ---------------------------------------------------------------------
-    // 4. 端到端：通过 ScriptEngine 验证沙箱已默认接管 GROOVY/EL
+    // 4. 端到端：通过 ScriptEngine 验证沙箱已默认接管 GROOVY/ZLANG
     // ---------------------------------------------------------------------
 
     @Test

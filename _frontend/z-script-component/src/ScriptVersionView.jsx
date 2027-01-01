@@ -69,7 +69,7 @@ export default function ScriptVersionView({
         pubForm.resetFields();
         pubForm.setFieldsValue({
             scriptCode: selectedScript.scriptCode,
-            dslType: selectedScript.dslType || 'EL',
+            dslType: selectedScript.dslType || 'ZLANG',
             // 发版脚本时让上一次内容作默认值，方便迭代
             dslContent: selectedScript.dslContent || '',
             versionNo: '',
@@ -278,7 +278,7 @@ export default function ScriptVersionView({
                         >
                             <Select
                                 options={[
-                                    { value: 'EL', label: 'EL' },
+                                    { value: 'ZLANG', label: 'ZLANG' },
                                     { value: 'GROOVY', label: 'GROOVY' },
                                     { value: 'LUA', label: 'LUA' },
                                     { value: 'SQL', label: 'SQL' },
@@ -298,7 +298,7 @@ export default function ScriptVersionView({
                                 label="脚本内容"
                                 rules={[{ required: true, message: '必填' }]}
                             >
-                                {/* 语言随 dslType 切换：EL/GROOVY/LUA/SQL/MOCK/API_BRIDGE → 编辑器语言 */}
+                                {/* 语言随 dslType 切换：ZLANG/GROOVY/LUA/SQL/MOCK/API_BRIDGE → 编辑器语言 */}
                                 <ZCodeEditor
                                     language={DSL_TYPE_LANGUAGE[getFieldValue('dslType')] || 'javascript'}
                                     height={280}

@@ -677,7 +677,7 @@ public class ScriptController {
             Script script = new Script();
             script.setScriptCode(scriptCode);
             script.setScriptName(scriptName == null ? scriptCode : scriptName);
-            script.setDslType(dslType == null ? "EL" : dslType);
+            script.setDslType(dslType == null ? "ZLANG" : dslType);
             script.setSourceCode(sourceCode);
             script.setOutputSchema((String) body.get("outputSchema"));
             script.setDescription((String) body.get("description"));

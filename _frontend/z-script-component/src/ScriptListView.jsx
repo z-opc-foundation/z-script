@@ -3,7 +3,7 @@ import { Tag, Button, Space } from 'antd';
 import { ListTable } from '@yuku123/z-frontend-common/ui';
 
 // 规范 §5：组件层只接 props，不自己 fetch —— 数据源由父项目决定（admin / 其它实例 / mock）。
-const DSL_COLOR = { GROOVY: 'purple', JS: 'blue', LUA: 'red', EL: 'green', SQL: 'orange' };
+const DSL_COLOR = { GROOVY: 'purple', JS: 'blue', LUA: 'red', ZLANG: 'green', SQL: 'orange' };
 
 export default function ScriptListView({ scripts = [], loading = false, onRun, onPublish, title = '脚本列表' }) {
     const columns = [

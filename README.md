@@ -2,7 +2,7 @@
 
 > L3 中间件 · 多 DSL 脚本平台 + Mock 平台 · Spring Boot Starter 一行内嵌 · 自带 Web 控制台
 
-一件事：**把「脚本」和「Mock」当成平台能力对外提供**。脚本侧负责沙箱执行（EL / Groovy / Lua / SQL）、
+一件事：**把「脚本」和「Mock」当成平台能力对外提供**。脚本侧负责沙箱执行（ZLANG / Groovy / Lua / SQL）、
 版本与灰度、标签、配额、调用审计；Mock 侧负责端点、环境、场景状态机、用例、录制回放、curl / OpenAPI 导入与故障注入。
 脚本上线后可直接暴露为 HTTP 端点，也能注册成 MCP Tool。对外一律 `app + AK`（`X-Api-Key`），不挂 4A / SSO，
 控制台与被调用方走同一套凭证、同一个端口。
@@ -25,8 +25,8 @@
 > 孵化初期这批库确实还没上 Central；现在的实测结论是「已发布」，且 admin 的漏发已收口。
 > 编译建议 JDK 17、运行 JDK 8（见 [`_doc/002_deploy/01-deploy-runbook.md`](_doc/002_deploy/01-deploy-runbook.md)）；
 > CI [`publish-central.yml`](.github/workflows/publish-central.yml) 走 temurin 8：先校验标签版本形状、探一次
-> repo1 占位，再 `mvn -B test -Drevision=<tag>` 跑测试（本仓没有 ci.yml，这份 publish 是唯一 CI —— 实测 36 项：
-> engine 15 + scene-http 21），最后 `mvn -B -ntp deploy -Pcentral -DskipTests -Drevision=<tag>`。
+> repo1 占位，再 `mvn -B test -Drevision=<tag>` 跑测试（本仓没有 ci.yml，这份 publish 是唯一 CI —— 实测 37 项：
+> engine 16 + scene-http 21），最后 `mvn -B -ntp deploy -Pcentral -DskipTests -Drevision=<tag>`。
 > 签名口令不进命令行 argv（走 setup-java 写的 `gpg.passphraseEnvName`）。
 
 ---
@@ -41,7 +41,7 @@
 | 版本与灰度 | `ScriptVersionController` `/api/script/version` | `publish` `list/{scriptId}` `canary` `promote` `offline` |
 | 标签 | `ScriptTagController` `/api/script/tag` | `create` `bind` `unbind` `of-script/{scriptId}` |
 | 已上线脚本对外调用 | `ScriptHttpDispatchController` `/api/script-run/{scriptCode}/**`（推荐）、`ScriptRunController` `/run/{scriptCode}`（历史入口） | 按 `exposeAs ∈ {HTTP, BOTH}` 放行，路由键是 `scriptCode`，`http_path` 只作展示 |
-| 多 DSL 沙箱执行 | `ScriptEngine` + `engine/sandbox/` | 只认 `EL \| GROOVY \| LUA \| SQL \| MOCK \| API_BRIDGE` 六种，其它抛 `Unsupported DSL type`；`ElSandbox`（SpEL + `SimpleEvaluationContext`）、`GroovySandbox`（`SandboxPolicy` 白名单 + 超时） |
+| 多 DSL 沙箱执行 | `ScriptEngine` + `engine/sandbox/` | 只认 `ZLANG \| GROOVY \| LUA \| SQL \| MOCK \| API_BRIDGE` 六种，其它抛 `Unsupported DSL type`；`ZLangSandbox`（z-util-expr-zlang 表达式模式 + 沙箱）、`GroovySandbox`（`SandboxPolicy` 白名单 + 超时） |
 | 脚本 → MCP Tool | `ScriptMcpAdapter` | `publish` 时发事件注册；开关 `z.script.mcp-bridge.enabled`（默认 true）；宿主没有 `McpRegistry` 时打日志跳过、不监听端口 |
 | Mock 管理面 | `MockPlatformController` `/api/mock-platform` | 端点 / 环境 / 场景 / 用例 CRUD + `/stats` + `scenarios/reset`、`scenarios/instances` |
 | Mock 分发 | `MockDispatchController` `/api/mock/**`、`/api/mock/{envCode}/**` | 按 path 命中，`X-Mock-Env` 选环境；`MockEndpointController` 提供端点增删改查 |
@@ -111,10 +111,10 @@ z-script/
 | 语言 / 运行时 | Java 17（父链 `java.version=17`，产物 class major 61） |
 | 框架 | Spring Boot 2.7.18（由父链 `z-boot-parent:1.2.6` 自带的第三方地板供给） |
 | 兄弟仓权威 | `z-boot-parent` 的兄弟仓权威表（本仓 `z-script-web` 直接引 `z-boot-web-starter` / `z-boot-datasource-starter`） |
-| 工具 | `z-util-core` / `z-util-http` / `z-util-parser-json` / `z-util-expr-{el,groovy,lua,sql,js}` — 实测解析到 `1.0.14` |
+| 工具 | `z-util-core` / `z-util-http` / `z-util-parser-json` / `z-util-expr-{zlang,sql,js}`（另含 `z-util-dsl-kernel`）— 实测解析到 `1.2.23` |
 | 持久层 | MyBatis-Plus 3.5.7 + mybatis 3.5.16 + Druid 1.2.23（均由地板传递，本仓不钉版本） |
 | 数据库 | MySQL 8（`mysql-connector-j` 8.4.0） |
-| 脚本引擎 | Groovy 3.0.9、luaj-jse 3.0.1、spring-expression（SpEL）；`API_BRIDGE` 走 `DynamicApiExecutor` |
+| 脚本引擎 | Groovy 3.0.9、luaj-jse 3.0.1、ZLang（z-util-expr-zlang，自研表达式/脚本引擎）；`API_BRIDGE` 走 `DynamicApiExecutor` |
 | 接口文档 | 由 z-meta 自研 OpenAPI 提供（`@Biz*` 注解 + `z-meta-openapi`，端点 `/api/meta/openapi.json` 与 `/api/meta/openapi-ui/`），不再依赖 swagger-annotations/Knife4j/springdoc |
 | 测试 | JUnit 5.11.4 + platform 1.11.4 + surefire 3.5.4 —— 本仓刻意钉死（父链供 5.9.3 / 2.22.2，混旧 platform 会让 surefire 在 forked JVM 抛 `NoSuchMethodError`） |
 | 前端 | React 18 + antd 5 + Vite 5（`_frontend/`，独立 npm 工程）；构建期 `frontend-maven-plugin` 1.15.0 自装 node `v18.17.0` / npm `9.6.7` |
@@ -217,7 +217,7 @@ curl 'http://localhost:8086/script/api/script-run/hello_world?name=zifang' -H "X
 curl http://localhost:8086/script/api/mock/hello -H "X-Api-Key: zsk_live_xxx"   # Mock 按 path 命中
 ```
 
-`EL` 是 SpEL，跑在 `SimpleEvaluationContext` 沙箱里，入参以 `#name` 引用；类型 / 构造器 / bean 引用被拒即抛 `ScriptSecurityException`。
+`ZLANG` 是自研 ZLang 表达式引擎（z-util-expr-zlang），跑在表达式模式沙箱里，入参以 `#name` 或裸名引用；类型 / 构造器 / bean 反射被拒即抛 `ScriptSecurityException`。
 
 ---
 

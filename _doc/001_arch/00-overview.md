@@ -7,7 +7,7 @@
 
 一件事：**把「脚本」和「Mock」当成平台能力对外提供**。
 
-- 脚本侧：多 DSL 执行（`EL | GROOVY | LUA | SQL | MOCK | API_BRIDGE`）、版本与灰度、标签、执行日志；
+- 脚本侧：多 DSL 执行（`ZLANG | GROOVY | LUA | SQL | MOCK | API_BRIDGE`）、版本与灰度、标签、执行日志；
 - 脚本上线后可被当成 HTTP 端点调用，也可注册成 MCP tool；
 - Mock 侧：端点/环境/场景（含状态机）/用例（可批量跑+断言）/录制与回放/curl & OpenAPI 导入、故障注入；
 - 对外一律要 `app + AK`，每次调用审计落库；自带一个 Web 控制台。
@@ -84,11 +84,11 @@ scope 取签 Key 请求里的值——控制台传 `ALL`，因此引导路径不
 ## 5. 引擎与沙箱
 
 `ScriptEngine.execute(script, params)` 按 `dslType` 分发，**只认 6 种**，其它值直接抛
-`Unsupported DSL type`（孵化时 demo 种子脚本写的是 `python`，自检必挂，已改成 `EL`）。
+`Unsupported DSL type`（孵化时 demo 种子脚本写的是 `python`，自检必挂，已改成 `ZLANG`）。
 
 | DSL | 落点 | 限制 |
 |---|---|---|
-| `EL` | `sandbox/ElSandbox` | SpEL + `SimpleEvaluationContext`（只读数据绑定 + 实例方法）；入参以 `#name` 引用；类型/构造器/bean 引用被拒 → 抛 `ScriptSecurityException` |
+| `ZLANG` | `sandbox/ZLangSandbox` | z-util-expr-zlang 表达式模式（`hostAccess=false` 沙箱）：入参以 `#name` 或裸名引用；类型/构造器/宿主 bean 反射与危险成员被拒 → 抛 `ScriptSecurityException` |
 | `GROOVY` | `sandbox/GroovySandbox` | AST/策略白名单 `SandboxPolicy` + 超时 `ScriptTimeoutException` |
 | `LUA` | `sandbox/` 下 Lua 分支 | 同上策略与超时 |
 | `SQL` | 走脚本配置的库 | 只读语义由调用方 scope 约束 |
@@ -127,7 +127,7 @@ scope 取签 Key 请求里的值——控制台传 `ALL`，因此引导路径不
 | 4 | 关掉 `MybatisPlusAutoConfiguration` | 多模块各自装配 `SqlSessionFactory`，自动配置会 `expected single matching bean but found 2`；与 z-opc main-starter 同款做法 |
 | 5 | 排除 `log4j-slf4j2-impl`（admin 每个依赖） | Boot 2.7 + slf4j-api 1.7 需要 1.x 桥，2.x 桥会导致日志后端抢注 |
 | 6 | 显式对齐 JUnit 5.11.4 / platform 1.11.4（放在 BOM import 之前）+ `junit-platform-launcher` | BOM 里的版本与 surefire 3.5.4 不匹配，测试直接不跑 |
-| 7 | demo 种子脚本 `dslType: python → EL` | `ScriptEngine` 不认 python，自检/控制台执行必挂 |
+| 7 | demo 种子脚本 `dslType: python → ZLANG` | `ScriptEngine` 不认 python，自检/控制台执行必挂 |
 | 8 | `unpublish` 补 `status=0` | 只有 `publish` 会置 1，此前取消发布后脚本永远显示「已上线」，控制台也再没有上线入口 |
 | 9 | 控制台请求参数改走 query（`scriptCode`） | 后端是 `@RequestParam`，此前 执行/上下线 三个按钮全部 400 |
 | 10 | 部署模板：`$ VAR` → `${VAR}`、JRE 17 → 8、`SPRING_DATASOURCE_*` → `Z_BASE_DB_SCRIPT_*`、前端产物落 `html/script`、nginx 反代 `/script/api/` | 复制自 z-schedule 的模板带着它的假设；本仓是 Java 8 编译 + `/script` context-path |

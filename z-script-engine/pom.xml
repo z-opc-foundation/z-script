@@ -6,7 +6,7 @@
 
     <!--
         z-script-engine: 执行内核。
-        - ScriptEngine + sandbox/（Groovy / EL 沙箱，SecureASTCustomizer + 超时）
+        - ScriptEngine + sandbox/（Groovy / ZLang 沙箱，SecureASTCustomizer + 超时）
         - Mock 内核（MockEngine / MockTemplateEngine / RequestMatcherEngine / RecorderEngine /
           PlaybackEngine / ScenarioStateMachine / AssertionEngine / JsonPathExtractor / FaultInjectionEngine）
         - 动态 API（ApiSpecParser / DynamicApiExecutor，把脚本暴露成 HTTP 接口）
@@ -56,15 +56,7 @@
         <!-- z-util-expr: 表达式/脚本执行能力 -->
         <dependency>
             <groupId>io.github.yuku123</groupId>
-            <artifactId>z-util-expr-el</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.github.yuku123</groupId>
-            <artifactId>z-util-expr-groovy</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.github.yuku123</groupId>
-            <artifactId>z-util-expr-lua</artifactId>
+            <artifactId>z-util-expr-zlang</artifactId>
         </dependency>
         <dependency>
             <groupId>io.github.yuku123</groupId>
@@ -95,16 +87,16 @@
             <artifactId>z-util-parser-json</artifactId>
         </dependency>
 
-        <!-- D03 脚本沙箱: 显式声明 Groovy/SpEL 编译依赖(而非依赖 z-util-expr-* 的传递),
-             以便直接引用 SecureASTCustomizer / SimpleEvaluationContext 等沙箱 API。
-             Groovy 版本由 z-boot-dependencies BOM 锁定；SpEL 由 spring-boot-dependencies 锁定。 -->
+        <!-- D03 脚本沙箱: 显式声明 Groovy 编译依赖(而非依赖 z-util-expr-* 的传递),
+             以便直接引用 SecureASTCustomizer 等沙箱 API。
+             Groovy 版本由 z-boot-dependencies BOM 锁定。 -->
         <dependency>
             <groupId>org.codehaus.groovy</groupId>
             <artifactId>groovy</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-expression</artifactId>
+            <groupId>org.luaj</groupId>
+            <artifactId>luaj-jse</artifactId>
         </dependency>
 
         <!-- D03 沙箱自测: ScriptSandboxTest（junit 依赖由 parent 统一提供） -->

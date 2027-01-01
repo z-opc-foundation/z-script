@@ -39,9 +39,9 @@ public class Script {
     @BizField(name = "脚本名称", type = BizField.FieldType.STRING)
     private String scriptName;
     /**
-     * DSL 类型 (GROOVY/GRAVITON/EL 等)
+     * DSL 类型 (ZLANG/GROOVY/JS/LUA/SQL/MOCK/API_BRIDGE)
      */
-    @BizField(name = "DSL 类型 (GROOVY/GRAVITON/EL 等)", type = BizField.FieldType.STRING)
+    @BizField(name = "DSL 类型 (ZLANG/GROOVY/JS/LUA/SQL/MOCK/API_BRIDGE)", type = BizField.FieldType.STRING)
     private String dslType;
     /**
      * 脚本源代码

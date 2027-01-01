@@ -1,16 +1,16 @@
 package com.zifang.z.script.engine;
 
-import com.zifang.util.expr.el.ElEvaluator;
-import com.zifang.util.expr.groovy.GroovyExecutor;
-import com.zifang.util.expr.lua.LuaExecutor;
 import com.zifang.util.expr.sql.SqlParser;
 import com.zifang.util.expr.sql.SqlStatement;
 import com.zifang.util.http.base.pojo.HttpRequestDefinition;
 import com.zifang.util.http.client.HttpExecutionResult;
 import com.zifang.util.http.client.HttpExecutor;
+import com.zifang.util.zlang.ZEvaluator;
 import com.zifang.util.json.JsonUtil;
 import com.zifang.z.script.core.domain.entity.Script;
-import com.zifang.z.script.engine.sandbox.ElSandbox;
+import com.zifang.z.script.engine.executor.GroovyExecutor;
+import com.zifang.z.script.engine.executor.LuaExecutor;
+import com.zifang.z.script.engine.sandbox.ZLangSandbox;
 import com.zifang.z.script.engine.sandbox.GroovySandbox;
 import com.zifang.z.script.engine.sandbox.SandboxExecutor;
 import com.zifang.z.script.engine.sandbox.SandboxPolicy;
@@ -30,7 +30,7 @@ import java.util.Map;
  * <p>
  * | DSL类型    | 执行器                         | 说明                        |
  * |-----------|-------------------------------|-----------------------------|
- * | EL        | ElEvaluator (SpEL)           | Spring表达式语言，支持属性访问、方法调用 |
+ * | ZLANG     | ZEvaluator (ZLang)           | ZLang 表达式模式，支持属性访问、方法调用 |
  * | GROOVY    | GroovyExecutor (GroovyShell) | Groovy脚本，完整JVM脚本语言      |
  * | LUA       | LuaExecutor (Luaj)           | Lua脚本，纯Java实现             |
  * | SQL       | SqlParser                    | SQL解析，提取语句结构             |
@@ -47,17 +47,16 @@ public class ScriptEngine {
      */
     private ScriptMessageSender messageSender;
 
-    private final ElEvaluator elEvaluator;
+    private final ZEvaluator zEvaluator;
     private final GroovyExecutor groovyExecutor;
-    private final LuaExecutor luaExecutor;
     private final SqlParser sqlParser;
     private final MockTemplateEngine mockTemplateEngine;
 
-    // D03 (FEATURE055): 脚本沙箱。GROOVY/EL 默认走沙箱执行，可通过构造器关闭以回退到裸执行器。
+    // D03 (FEATURE055): 脚本沙箱。GROOVY/ZLANG 默认走沙箱执行，可通过构造器关闭以回退到裸执行器。
     private final boolean sandboxEnabled;
     private final SandboxPolicy sandboxPolicy;
     private final GroovySandbox groovySandbox;
-    private final ElSandbox elSandbox;
+    private final ZLangSandbox zlangSandbox;
     private final SandboxExecutor sandboxExecutor;
 
     public ScriptEngine() {
@@ -65,22 +64,21 @@ public class ScriptEngine {
     }
 
     /**
-     * @param sandboxEnabled 是否为 GROOVY/EL 启用安全沙箱 (超时/黑白名单/受限上下文)
+     * @param sandboxEnabled 是否为 GROOVY/ZLANG 启用安全沙箱 (超时/黑白名单/受限上下文)
      * @param sandboxPolicy  沙箱策略；{@code null} 时使用 {@link SandboxPolicy#defaultPolicy()}
      */
     public ScriptEngine(boolean sandboxEnabled, SandboxPolicy sandboxPolicy) {
-        this.elEvaluator = new ElEvaluator();
+        this.zEvaluator = new ZEvaluator();
         this.groovyExecutor = new GroovyExecutor();
-        this.luaExecutor = new LuaExecutor();
         this.sqlParser = new SqlParser();
         this.mockTemplateEngine = new MockTemplateEngine();
 
         this.sandboxEnabled = sandboxEnabled;
         this.sandboxPolicy = sandboxPolicy != null ? sandboxPolicy : SandboxPolicy.defaultPolicy();
         this.groovySandbox = new GroovySandbox(this.sandboxPolicy);
-        this.elSandbox = new ElSandbox();
+        this.zlangSandbox = new ZLangSandbox();
         this.sandboxExecutor = new SandboxExecutor(Math.max(2, Runtime.getRuntime().availableProcessors()));
-        log.info("ScriptEngine initialized with EL, Groovy, Lua, SQL, MOCK engines (sandbox={}, timeout={}ms)",
+        log.info("ScriptEngine initialized with ZLANG, Groovy, Lua, SQL, MOCK engines (sandbox={}, timeout={}ms)",
                 sandboxEnabled, this.sandboxPolicy.getTimeoutMs());
     }
 
@@ -105,8 +103,8 @@ public class ScriptEngine {
         try {
             Object result;
             switch (dslType) {
-                case "EL":
-                    result = executeEl(script.getSourceCode(), params);
+                case "ZLANG":
+                    result = executeZlang(script.getSourceCode(), params);
                     break;
                 case "GROOVY":
                     result = executeGroovy(script.getSourceCode(), params);
@@ -135,29 +133,25 @@ public class ScriptEngine {
     }
 
     /**
-     * EL: Spring Expression Language (SpEL) 执行
+     * ZLANG: ZLang 表达式模式执行
      * <p>
-     * 使用 z-util-expr-el 的 ElEvaluator
+     * 使用 z-util-expr-zlang 的 ZEvaluator（与 ZLang 脚本共用语言管线）
      * 支持: 算术运算, 比较, 逻辑运算, 三元表达式, 属性访问, 方法调用
      * <p>
      * 示例: #name + ' is ' + #age + ' years old'
-     * 示例: #data.?[#this.status == 1]
      */
-    private Object executeEl(String sourceCode, Map<String, Object> params) {
+    private Object executeZlang(String sourceCode, Map<String, Object> params) {
         if (sandboxEnabled) {
             return sandboxExecutor.execute(
-                    () -> elSandbox.eval(sourceCode, params), sandboxPolicy.getTimeoutMs());
+                    () -> zlangSandbox.eval(sourceCode, params), sandboxPolicy.getTimeoutMs());
         }
-        if (params != null && !params.isEmpty()) {
-            return elEvaluator.eval(sourceCode, params);
-        }
-        return elEvaluator.eval(sourceCode);
+        return zEvaluator.eval(sourceCode, params);
     }
 
     /**
      * GROOVY: Groovy脚本执行
      * <p>
-     * 使用 z-util-expr-groovy 的 GroovyExecutor (基于GroovyShell)
+     * 使用内置 GroovyExecutor (基于GroovyShell)
      * 支持: 完整Groovy语法, 变量绑定, 闭包, Java互操作
      * <p>
      * 示例:
@@ -185,7 +179,7 @@ public class ScriptEngine {
     /**
      * LUA: Lua脚本执行
      * <p>
-     * 使用 z-util-expr-lua 的 LuaExecutor (基于Luaj纯Java实现)
+     * 使用内置 LuaExecutor (基于Luaj纯Java实现)
      * 支持: Lua语法, 函数定义/调用, 表操作, 全局变量绑定
      * <p>
      * 示例:
@@ -195,7 +189,7 @@ public class ScriptEngine {
      * return greet(params_name)
      */
     private Object executeLua(String sourceCode, Map<String, Object> params) {
-        // Bind params as Lua globals
+        LuaExecutor luaExecutor = new LuaExecutor();
         if (params != null) {
             for (Map.Entry<String, Object> entry : params.entrySet()) {
                 luaExecutor.bind(entry.getKey(), entry.getValue());
@@ -291,7 +285,7 @@ public class ScriptEngine {
     }
 
     /**
-     * JSON helper exposed to Groovy/EL scripts for JSON manipulation
+     * JSON helper exposed to Groovy/ZLANG scripts for JSON manipulation
      */
     public static class JsonHelper {
         public String stringify(Object obj) {

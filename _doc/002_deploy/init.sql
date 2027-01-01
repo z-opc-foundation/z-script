@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS `z_script`
     `id`            BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键 ID',
     `script_code`   VARCHAR(128) NOT NULL COMMENT '脚本唯一编码',
     `script_name`   VARCHAR(128) NOT NULL COMMENT '脚本名称',
-    `dsl_type`      VARCHAR(32)  DEFAULT 'EL' COMMENT 'DSL 类型: EL|GROOVY|LUA|SQL|MOCK|API_BRIDGE',
+    `dsl_type`      VARCHAR(32)  DEFAULT 'ZLANG' COMMENT 'DSL 类型: ZLANG|GROOVY|LUA|SQL|MOCK|API_BRIDGE',
     `source_code`   LONGTEXT     NOT NULL COMMENT '脚本源码',
     `expose_as`     VARCHAR(32)  DEFAULT 'NONE' COMMENT '暴露协议: NONE|HTTP|MCP|BOTH',
     `http_path`     VARCHAR(256) DEFAULT NULL COMMENT 'HTTP 路径 (自动生成)',
@@ -512,9 +512,9 @@ WHERE k.app_id IS NULL;
 -- ============================================================
 
 -- 演示脚本: 控制台「脚本」页签默认能看到一条 hello_world，且点「执行」就能跑通。
--- dsl_type 必须是 ScriptEngine 认得的 EL|GROOVY|LUA|SQL|MOCK|API_BRIDGE；
+-- dsl_type 必须是 ScriptEngine 认得的 ZLANG|GROOVY|LUA|SQL|MOCK|API_BRIDGE；
 -- 原先这里写的是 'python'，ScriptEngine 直接 "Unsupported DSL type" → 自检必挂。
--- EL 走 ElSandbox 的 SpEL，入参以 #name 形式引用。
+-- ZLANG 走 ZLangSandbox 的 ZLang 表达式模式，入参以 #name 形式引用。
 -- http_path 只做展示（真正可调的路径由 ScriptHttpDispatchController 按 scriptCode 推导：
 -- /api/script-run/{code}，唯一可调入口）。写死成 /demo/hello 会让控制台显示一个谁都调不通的路径，
 -- 故与 ScriptController.create/publish 自动生成的值保持一致。
@@ -523,7 +523,7 @@ INSERT INTO `z_script`
  `description`, `status`, `creator_id`, `tenant_code`)
 SELECT 'hello_world',
        'Hello World (Demo)',
-       'EL',
+       'ZLANG',
        '\'hello, \' + #name + \'! @ z-script\'',
        'HTTP',
        '/api/script-run/hello_world',
