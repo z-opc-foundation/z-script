@@ -6,6 +6,7 @@ import com.zifang.util.http.base.pojo.HttpRequestDefinition;
 import com.zifang.util.http.client.HttpExecutionResult;
 import com.zifang.util.http.client.HttpExecutor;
 import com.zifang.util.zlang.ZEvaluator;
+import com.zifang.util.zlang.ZLangManifest;
 import com.zifang.util.json.JsonUtil;
 import com.zifang.z.script.core.domain.entity.Script;
 import com.zifang.z.script.engine.executor.GroovyExecutor;
@@ -80,6 +81,13 @@ public class ScriptEngine {
         this.sandboxExecutor = new SandboxExecutor(Math.max(2, Runtime.getRuntime().availableProcessors()));
         log.info("ScriptEngine initialized with ZLANG, Groovy, Lua, SQL, MOCK engines (sandbox={}, timeout={}ms)",
                 sandboxEnabled, this.sandboxPolicy.getTimeoutMs());
+    }
+
+    /**
+     * 编译 ZLANG 源码并输出机器可读 manifest（委托 z-util-expr-zlang 公共库）。
+     */
+    public String manifestOfZlang(String sourceCode) {
+        return ZLangManifest.of(sourceCode);
     }
 
     /**

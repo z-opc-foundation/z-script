@@ -41,7 +41,7 @@
 | 版本与灰度 | `ScriptVersionController` `/api/script/version` | `publish` `list/{scriptId}` `canary` `promote` `offline` |
 | 标签 | `ScriptTagController` `/api/script/tag` | `create` `bind` `unbind` `of-script/{scriptId}` |
 | 已上线脚本对外调用 | `ScriptHttpDispatchController` `/api/script-run/{scriptCode}/**`（推荐）、`ScriptRunController` `/run/{scriptCode}`（历史入口） | 按 `exposeAs ∈ {HTTP, BOTH}` 放行，路由键是 `scriptCode`，`http_path` 只作展示 |
-| 多 DSL 沙箱执行 | `ScriptEngine` + `engine/sandbox/` | 只认 `ZLANG \| GROOVY \| LUA \| SQL \| MOCK \| API_BRIDGE` 六种，其它抛 `Unsupported DSL type`；`ZLangSandbox`（z-util-expr-zlang 表达式模式 + 沙箱）、`GroovySandbox`（`SandboxPolicy` 白名单 + 超时） |
+| 多 DSL 沙箱执行 | `ScriptEngine` + `engine/sandbox/` | 只认 `ZLANG \| GROOVY \| LUA \| SQL \| MOCK \| API_BRIDGE` 六种，其它抛 `Unsupported DSL type`；`ZLangSandbox` 为薄适配层，沙箱/能力门禁/诊断/manifest 统一由 z-util-expr-zlang 公共库提供（`ZLangSandbox`/`ZLangManifest`/`ZLangDiagnostics`）；`GroovySandbox`（`SandboxPolicy` 白名单 + 超时） |
 | 脚本 → MCP Tool | `ScriptMcpAdapter` | `publish` 时发事件注册；开关 `z.script.mcp-bridge.enabled`（默认 true）；宿主没有 `McpRegistry` 时打日志跳过、不监听端口 |
 | Mock 管理面 | `MockPlatformController` `/api/mock-platform` | 端点 / 环境 / 场景 / 用例 CRUD + `/stats` + `scenarios/reset`、`scenarios/instances` |
 | Mock 分发 | `MockDispatchController` `/api/mock/**`、`/api/mock/{envCode}/**` | 按 path 命中，`X-Mock-Env` 选环境；`MockEndpointController` 提供端点增删改查 |
@@ -217,7 +217,7 @@ curl 'http://localhost:8086/script/api/script-run/hello_world?name=zifang' -H "X
 curl http://localhost:8086/script/api/mock/hello -H "X-Api-Key: zsk_live_xxx"   # Mock 按 path 命中
 ```
 
-`ZLANG` 是自研 ZLang 表达式引擎（z-util-expr-zlang），跑在表达式模式沙箱里，入参以 `#name` 或裸名引用；类型 / 构造器 / bean 反射被拒即抛 `ScriptSecurityException`。
+`ZLANG` 是自研 ZLang 表达式引擎（z-util-expr-zlang），跑在公共库表达式模式沙箱里，入参以 `#name` 或裸名引用；类型 / 构造器 / bean 反射被拒即抛 `ScriptSecurityException`。程序清单走 `ScriptEngine.manifestOfZlang`（委托 `ZLangManifest`），诊断走 `ZLangDiagnostics`。
 
 ---
 
