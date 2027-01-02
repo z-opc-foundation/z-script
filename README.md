@@ -42,7 +42,7 @@
 | 标签 | `ScriptTagController` `/api/script/tag` | `create` `bind` `unbind` `of-script/{scriptId}` |
 | 已上线脚本对外调用 | `ScriptHttpDispatchController` `/api/script-run/{scriptCode}/**`（推荐）、`ScriptRunController` `/run/{scriptCode}`（历史入口） | 按 `exposeAs ∈ {HTTP, BOTH}` 放行，路由键是 `scriptCode`，`http_path` 只作展示 |
 | 多文件工程工作台 | `ProjectEngine` + `ProjectController` | 消费 z-util `ZProjectLoader`（类 classloader）加载多文件 `.zs`/`.zlang` 工程：`import`/`export` 模块语义、`path#function` 多入口、目录树/函数/依赖图分析、`SandboxExecutor` 墙钟超时 + 步数预算、日志脚本行号归属、结构化诊断；前端 `z-script-suit` 提供 IDEA 风格工程 IDE（`/z-script/ide`，工程树/标签页/高亮编辑器/运行入口/输出与问题面板） |
-| 多 DSL 沙箱执行 | `ScriptEngine` + `engine/sandbox/` | 只认 `ZLANG \| GROOVY \| LUA \| SQL \| MOCK \| API_BRIDGE` 六种，其它抛 `Unsupported DSL type`；`ZLangSandbox` 为薄适配层，沙箱/能力门禁/诊断/manifest 统一由 z-util-expr-zlang 公共库提供（`ZLangSandbox`/`ZLangManifest`/`ZLangDiagnostics`）；`GroovySandbox`（`SandboxPolicy` 白名单 + 超时） |
+| 多 DSL 沙箱执行 | `ScriptEngine` + `engine/sandbox/` | 只认 `ZLANG \| GROOVY \| LUA \| SQL \| MOCK \| API_BRIDGE` 六种，其它抛 `Unsupported DSL type`；`ZLangSandbox` 为薄适配层，沙箱/能力门禁/诊断/manifest 统一由 z-util-expr 公共库提供（`ZLangSandbox`/`ZLangManifest`/`ZLangDiagnostics`）；`GroovySandbox`（`SandboxPolicy` 白名单 + 超时） |
 | 脚本 → MCP Tool | `ScriptMcpAdapter` | `publish` 时发事件注册；开关 `z.script.mcp-bridge.enabled`（默认 true）；宿主没有 `McpRegistry` 时打日志跳过、不监听端口 |
 | Mock 管理面 | `MockPlatformController` `/api/mock-platform` | 端点 / 环境 / 场景 / 用例 CRUD + `/stats` + `scenarios/reset`、`scenarios/instances` |
 | Mock 分发 | `MockDispatchController` `/api/mock/**`、`/api/mock/{envCode}/**` | 按 path 命中，`X-Mock-Env` 选环境；`MockEndpointController` 提供端点增删改查 |
@@ -112,10 +112,10 @@ z-script/
 | 语言 / 运行时 | Java 17（父链 `java.version=17`，产物 class major 61） |
 | 框架 | Spring Boot 2.7.18（由父链 `z-boot-parent:1.2.6` 自带的第三方地板供给） |
 | 兄弟仓权威 | `z-boot-parent` 的兄弟仓权威表（本仓 `z-script-web` 直接引 `z-boot-web-starter` / `z-boot-datasource-starter`） |
-| 工具 | `z-util-core` / `z-util-http` / `z-util-parser-json` / `z-util-expr-{zlang,sql,js}`（另含 `z-util-dsl-kernel`）— 实测解析到 `1.2.23` |
+| 工具 | `z-util-core` / `z-util-http` / `z-util-parser-json` / `z-util-expr-{zlang,sql,js}`（另含 `z-util-dsl`）— 实测解析到 `1.2.23` |
 | 持久层 | MyBatis-Plus 3.5.7 + mybatis 3.5.16 + Druid 1.2.23（均由地板传递，本仓不钉版本） |
 | 数据库 | MySQL 8（`mysql-connector-j` 8.4.0） |
-| 脚本引擎 | Groovy 3.0.9、luaj-jse 3.0.1、ZLang（z-util-expr-zlang，自研表达式/脚本引擎）；`API_BRIDGE` 走 `DynamicApiExecutor` |
+| 脚本引擎 | Groovy 3.0.9、luaj-jse 3.0.1、ZLang（z-util-expr，自研表达式/脚本引擎）；`API_BRIDGE` 走 `DynamicApiExecutor` |
 | 接口文档 | 由 z-meta 自研 OpenAPI 提供（`@Biz*` 注解 + `z-meta-openapi`，端点 `/api/meta/openapi.json` 与 `/api/meta/openapi-ui/`），不再依赖 swagger-annotations/Knife4j/springdoc |
 | 测试 | JUnit 5.11.4 + platform 1.11.4 + surefire 3.5.4 —— 本仓刻意钉死（父链供 5.9.3 / 2.22.2，混旧 platform 会让 surefire 在 forked JVM 抛 `NoSuchMethodError`） |
 | 前端 | React 18 + antd 5 + Vite 5（`_frontend/`，独立 npm 工程）；构建期 `frontend-maven-plugin` 1.15.0 自装 node `v18.17.0` / npm `9.6.7` |
@@ -218,7 +218,7 @@ curl 'http://localhost:8086/script/api/script-run/hello_world?name=zifang' -H "X
 curl http://localhost:8086/script/api/mock/hello -H "X-Api-Key: zsk_live_xxx"   # Mock 按 path 命中
 ```
 
-`ZLANG` 是自研 ZLang 表达式引擎（z-util-expr-zlang），跑在公共库表达式模式沙箱里，入参以 `#name` 或裸名引用；类型 / 构造器 / bean 反射被拒即抛 `ScriptSecurityException`。程序清单走 `ScriptEngine.manifestOfZlang`（委托 `ZLangManifest`），诊断走 `ZLangDiagnostics`。
+`ZLANG` 是自研 ZLang 表达式引擎（z-util-expr），跑在公共库表达式模式沙箱里，入参以 `#name` 或裸名引用；类型 / 构造器 / bean 反射被拒即抛 `ScriptSecurityException`。程序清单走 `ScriptEngine.manifestOfZlang`（委托 `ZLangManifest`），诊断走 `ZLangDiagnostics`。
 
 ---
 

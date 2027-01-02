@@ -31,7 +31,7 @@ import java.util.regex.Pattern;
  * ZLang 多文件工程工作台 Controller。
  * <p>
  * 路径: /api/script/project。一个工程保存 files_json（路径→源码）与入口声明 entrySpec，
- * 编译/运行委托 {@link ProjectEngine}（z-util-expr-zlang 的 ZProjectLoader 内存加载器）。
+ * 编译/运行委托 {@link ProjectEngine}（z-util-expr 的 ZProjectLoader 内存加载器）。
  */
 @BizApi(tags = { "工程工作台" })
 @RestController

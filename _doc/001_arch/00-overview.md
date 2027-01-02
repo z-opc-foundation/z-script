@@ -89,7 +89,7 @@ scope 取签 Key 请求里的值——控制台传 `ALL`，因此引导路径不
 
 | DSL | 落点 | 限制 |
 |---|---|---|
-| `ZLANG` | `sandbox/ZLangSandbox` | z-util-expr-zlang 表达式模式（`hostAccess=false` 沙箱）：入参以 `#name` 或裸名引用；类型/构造器/宿主 bean 反射与危险成员被拒 → 抛 `ScriptSecurityException` |
+| `ZLANG` | `sandbox/ZLangSandbox` | z-util-expr 表达式模式（`hostAccess=false` 沙箱）：入参以 `#name` 或裸名引用；类型/构造器/宿主 bean 反射与危险成员被拒 → 抛 `ScriptSecurityException` |
 | `GROOVY` | `sandbox/GroovySandbox` | AST/策略白名单 `SandboxPolicy` + 超时 `ScriptTimeoutException` |
 | `LUA` | `sandbox/` 下 Lua 分支 | 同上策略与超时 |
 | `SQL` | 走脚本配置的库 | 只读语义由调用方 scope 约束 |

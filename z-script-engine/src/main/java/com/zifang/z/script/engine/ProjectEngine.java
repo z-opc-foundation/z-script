@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * ZLang 多文件工程引擎：消费 z-util-expr-zlang 的 {@link ZProjectLoader}（类 classloader 的工程维度加载器），
+ * ZLang 多文件工程引擎：消费 z-util-expr 的 {@link ZProjectLoader}（类 classloader 的工程维度加载器），
  * 为工程工作台提供分析（目录树 / 入口函数候选 / 依赖图 / 编译诊断）与运行（入口函数、日志归属、结构化错误、执行预算）。
  * <p>
  * 纯逻辑、不碰持久层与 Spring：文件集合以 路径→源码 的 Map 传入。

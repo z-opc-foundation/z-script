@@ -84,7 +84,7 @@ public class ScriptEngine {
     }
 
     /**
-     * 编译 ZLANG 源码并输出机器可读 manifest（委托 z-util-expr-zlang 公共库）。
+     * 编译 ZLANG 源码并输出机器可读 manifest（委托 z-util-expr 公共库）。
      */
     public String manifestOfZlang(String sourceCode) {
         return ZLangManifest.of(sourceCode);
@@ -143,7 +143,7 @@ public class ScriptEngine {
     /**
      * ZLANG: ZLang 表达式模式执行
      * <p>
-     * 使用 z-util-expr-zlang 的 ZEvaluator（与 ZLang 脚本共用语言管线）
+     * 使用 z-util-expr 的 ZEvaluator（与 ZLang 脚本共用语言管线）
      * 支持: 算术运算, 比较, 逻辑运算, 三元表达式, 属性访问, 方法调用
      * <p>
      * 示例: #name + ' is ' + #age + ' years old'
