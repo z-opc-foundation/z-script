@@ -62,18 +62,6 @@
             <groupId>io.github.yuku123</groupId>
             <artifactId>z-util-expr-sql</artifactId>
         </dependency>
-        <dependency>
-            <groupId>io.github.yuku123</groupId>
-            <artifactId>z-util-expr-js</artifactId>
-            <!-- D03 沙箱: 排除 z-util-expr-js 误引入的 gmaven-runtime -> groovy-all-minimal:1.5.6,
-                 该远古 Groovy 会 shadow 3.0.9 的 CompilerConfiguration/SecureASTCustomizer, 导致编译/运行错乱 -->
-            <exclusions>
-                <exclusion>
-                    <groupId>org.codehaus.groovy.maven.runtime</groupId>
-                    <artifactId>gmaven-runtime-default</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
 
         <!-- z-util-http: OkHttp + curl parser/builder + HttpRequestDefinition -->
         <dependency>
