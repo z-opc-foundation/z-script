@@ -25,15 +25,15 @@
 > 孵化初期这批库确实还没上 Central；现在的实测结论是「已发布」，且 admin 的漏发已收口。
 > 编译建议 JDK 17、运行 JDK 8（见 [`_doc/002_deploy/01-deploy-runbook.md`](_doc/002_deploy/01-deploy-runbook.md)）；
 > CI [`publish-central.yml`](.github/workflows/publish-central.yml) 走 temurin 8：先校验标签版本形状、探一次
-> repo1 占位，再 `mvn -B test -Drevision=<tag>` 跑测试（本仓没有 ci.yml，这份 publish 是唯一 CI —— 实测 37 项：
-> engine 16 + scene-http 21），最后 `mvn -B -ntp deploy -Pcentral -DskipTests -Drevision=<tag>`。
+> repo1 占位，再 `mvn -B test -Drevision=<tag>` 跑测试（本仓没有 ci.yml，这份 publish 是唯一 CI —— 实测 43 项：
+> engine 22 + scene-http 21），最后 `mvn -B -ntp deploy -Pcentral -DskipTests -Drevision=<tag>`。
 > 签名口令不进命令行 argv（走 setup-java 写的 `gpg.passphraseEnvName`）。
 
 ---
 
 ## 🎯 能力清单
 
-每一条都对应到仓里真实的类或端点（`z-script-web` 下实测 21 个 Controller，`z-script-scene-http` 再加 1 个，共 22 个）：
+每一条都对应到仓里真实的类或端点（`z-script-web` 下实测 22 个 Controller，`z-script-scene-http` 再加 1 个，共 23 个）：
 
 | 能力 | 入口 | 说明 |
 |------|------|------|
@@ -41,6 +41,7 @@
 | 版本与灰度 | `ScriptVersionController` `/api/script/version` | `publish` `list/{scriptId}` `canary` `promote` `offline` |
 | 标签 | `ScriptTagController` `/api/script/tag` | `create` `bind` `unbind` `of-script/{scriptId}` |
 | 已上线脚本对外调用 | `ScriptHttpDispatchController` `/api/script-run/{scriptCode}/**`（推荐）、`ScriptRunController` `/run/{scriptCode}`（历史入口） | 按 `exposeAs ∈ {HTTP, BOTH}` 放行，路由键是 `scriptCode`，`http_path` 只作展示 |
+| 多文件工程工作台 | `ProjectEngine` + `ProjectController` | 消费 z-util `ZProjectLoader`（类 classloader）加载多文件 `.zs`/`.zlang` 工程：`import`/`export` 模块语义、`path#function` 多入口、目录树/函数/依赖图分析、`SandboxExecutor` 墙钟超时 + 步数预算、日志脚本行号归属、结构化诊断；前端 `z-script-suit` 提供 IDEA 风格工程 IDE（`/z-script/ide`，工程树/标签页/高亮编辑器/运行入口/输出与问题面板） |
 | 多 DSL 沙箱执行 | `ScriptEngine` + `engine/sandbox/` | 只认 `ZLANG \| GROOVY \| LUA \| SQL \| MOCK \| API_BRIDGE` 六种，其它抛 `Unsupported DSL type`；`ZLangSandbox` 为薄适配层，沙箱/能力门禁/诊断/manifest 统一由 z-util-expr-zlang 公共库提供（`ZLangSandbox`/`ZLangManifest`/`ZLangDiagnostics`）；`GroovySandbox`（`SandboxPolicy` 白名单 + 超时） |
 | 脚本 → MCP Tool | `ScriptMcpAdapter` | `publish` 时发事件注册；开关 `z.script.mcp-bridge.enabled`（默认 true）；宿主没有 `McpRegistry` 时打日志跳过、不监听端口 |
 | Mock 管理面 | `MockPlatformController` `/api/mock-platform` | 端点 / 环境 / 场景 / 用例 CRUD + `/stats` + `scenarios/reset`、`scenarios/instances` |
@@ -87,9 +88,9 @@
 ```
 z-script/
 ├── pom.xml                     # 聚合 POM：parent z-boot-parent:1.2.6，<revision>=1.0.3 统一版本
-├── z-script-core/              # 领域层：17 张表的实体 + MyBatis-Plus Mapper + Service（App/ApiKey/Script/Version/Tag/Quota/InvokeLog/Mock*）
+├── z-script-core/              # 领域层：18 张表的实体 + MyBatis-Plus Mapper + Service（App/ApiKey/Script/Version/Tag/Quota/InvokeLog/Mock*/Project）
 ├── z-script-engine/            # 引擎层：ScriptEngine + sandbox/{El,Groovy}Sandbox、MockEngine、Assertion、Recorder/Playback、FaultInjection、ScriptMcpAdapter
-├── z-script-web/               # Starter 层：21 个 Controller + ApiKeyAuthInterceptor + 自动装配（spring.factories）
+├── z-script-web/               # Starter 层：22 个 Controller + ApiKeyAuthInterceptor + 自动装配（spring.factories）
 ├── z-script-scene/             # 聚合 pom
 │   └── z-script-scene-http/    # HTTP 链路编排：HttpChainExecutor + /api/scene-http
 ├── z-script-admin/             # 可执行单体（内嵌 SPA，exec classifier）；留 reactor 但 maven.deploy.skip=true
@@ -139,7 +140,7 @@ mvn -pl z-script-admin -am package -Dfrontend.skip=true   # 只发库/CI：跳�
 
 ```bash
 mysql -h127.0.0.1 -P3306 -uroot -e "CREATE DATABASE IF NOT EXISTS z_script CHARACTER SET utf8mb4"
-mysql -h127.0.0.1 -P3306 -uroot z_script < _doc/002_deploy/init.sql   # 幂等：17 张表 + 3 条演示 seed（hello_world 脚本 / default Mock 环境 / 一个 Mock 端点）+ 由存量 Key 回填 z_script_app；不预置任何 Key
+mysql -h127.0.0.1 -P3306 -uroot z_script < _doc/002_deploy/init.sql   # 幂等：18 张表 + 3 条演示 seed（hello_world 脚本 / default Mock 环境 / 一个 Mock 端点）+ 由存量 Key 回填 z_script_app；不预置任何 Key
 ```
 
 ### 起服务
@@ -228,6 +229,7 @@ curl http://localhost:8086/script/api/mock/hello -H "X-Api-Key: zsk_live_xxx"   
 | 路径 | Controller | 用途 |
 |------|------------|------|
 | `/api/script` | `ScriptController` | 脚本 CRUD / `run` / `publish` / `unpublish` / `import-curl` / `import-openapi` / `copy` / `export` / `preview-mapping` |
+| `/api/script/project` | `ProjectController` | ZLang 多文件工程工作台：工程 CRUD（`list`/`detail`/`create`/`update`/`delete`）、单文件 upsert/delete、`analyze`（目录树/入口候选/依赖图/编译诊断）、`/{projectCode}/run`（入口函数参数、日志归属、结构化诊断），后端委托 `ProjectEngine` + z-util `ZProjectLoader` |
 | `/api/script-run/{scriptCode}/**` | `ScriptHttpDispatchController` | 已发布为 HTTP 的脚本（推荐入口，任意方法） |
 | `/run/{scriptCode}` | `ScriptRunController` | 同一能力的历史入口（GET/POST，`Result` 包装） |
 | `/api/script/version` | `ScriptVersionController` | 版本发布 / 灰度 / 转正 / 下线 |
@@ -330,12 +332,12 @@ _Maintained by the z-opc-foundation organization._
 本项目文档统一收口在 `_doc/` 下：
 
 - [`_doc/001_arch/`](_doc/001_arch/) — 架构文档：
-  - [`00-overview.md`](_doc/001_arch/00-overview.md) — 模块边界、鉴权链与 scope 语义、17 表数据模型、
+  - [`00-overview.md`](_doc/001_arch/00-overview.md) — 模块边界、鉴权链与 scope 语义、18 表数据模型、
     引擎与沙箱、HTTP 面、孵化期间 17 条整改及理由、已知不一致（§9）。
     *注：文中模块图写的 `${revision} = 1.0.0` 已过期，当前是 1.0.1。*
 
 - [`_doc/002_deploy/`](_doc/002_deploy/) — 部署与运行：
-  - [`init.sql`](_doc/002_deploy/init.sql) — 建库建表 + 幂等 seed（17 张表 + 3 条），可反复执行，含 `information_schema` 自检
+  - [`init.sql`](_doc/002_deploy/init.sql) — 建库建表 + 幂等 seed（18 张表 + 3 条），可反复执行，含 `information_schema` 自检
   - [`01-deploy-runbook.md`](_doc/002_deploy/01-deploy-runbook.md) — 运行手册：端口与路径、启动与打包、配置项、
     鉴权错误码表、API 速查、接口文档入口、表结构、控制台、部署形态、故障排查
 

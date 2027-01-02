@@ -1,0 +1,1167 @@
+/* IDEA 风格工程工作台（z-script IDE） */
+.zide-root {
+  --zide-bg: #1e1f22;
+  --zide-panel: #2b2d30;
+  --zide-panel-hover: #35373b;
+  --zide-border: #393b40;
+  --zide-border-soft: #313438;
+  --zide-text: #dfe1e5;
+  --zide-text-dim: #9da0a8;
+  --zide-text-muted: #6f737a;
+  --zide-accent: #3574f0;
+  --zide-accent-soft: rgba(53, 116, 240, 0.18);
+  --zide-green: #57965c;
+  --zide-green-bright: #62b47a;
+  --zide-red: #f75464;
+  --zide-yellow: #e8bf6a;
+  --zide-purple: #c77dff;
+  --zide-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  height: calc(100dvh - 88px);
+  margin: 0 -24px -40px;
+  display: flex;
+  flex-direction: column;
+  background: var(--zide-bg);
+  color: var(--zide-text);
+  overflow: hidden;
+  border-top: 1px solid var(--zide-border);
+  font-size: 13px;
+  position: relative;
+}
+
+.zide-root * {
+  box-sizing: border-box;
+}
+
+.zide-root ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.zide-root ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.zide-root ::-webkit-scrollbar-thumb {
+  background: #4a4d54;
+  border-radius: 4px;
+}
+.zide-root ::-webkit-scrollbar-thumb:hover {
+  background: #5d6169;
+}
+
+/* ── 顶部工具条 ─────────────────────────────── */
+.zide-toolbar {
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  background: var(--zide-bg);
+  border-bottom: 1px solid var(--zide-border);
+}
+
+.zide-project-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--zide-text);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 260px;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.zide-project-switch:hover {
+  background: var(--zide-panel-hover);
+  border-color: var(--zide-border);
+}
+.zide-project-switch .zide-project-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zide-project-switch .anticon-caret-down {
+  color: var(--zide-text-muted);
+  font-size: 10px;
+}
+
+.zide-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--zide-text-dim);
+  cursor: pointer;
+  font-size: 12.5px;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  white-space: nowrap;
+}
+.zide-tool-btn:hover:not(:disabled) {
+  background: var(--zide-panel-hover);
+  color: var(--zide-text);
+}
+.zide-tool-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.zide-tool-btn.danger:hover:not(:disabled) {
+  color: var(--zide-red);
+  background: rgba(247, 84, 100, 0.12);
+}
+
+.zide-tool-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--zide-border);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.zide-toolbar-spacer {
+  flex: 1 1 auto;
+  min-width: 8px;
+}
+
+.zide-run-select {
+  min-width: 240px;
+  max-width: 360px;
+}
+.zide-run-select .ant-select-selector,
+.zide-args-input.ant-input {
+  background: var(--zide-panel) !important;
+  border-color: var(--zide-border) !important;
+  color: var(--zide-text) !important;
+  height: 28px !important;
+  font-size: 12.5px !important;
+  border-radius: 6px !important;
+}
+.zide-run-select .ant-select-selection-item {
+  line-height: 26px !important;
+  color: var(--zide-text) !important;
+  font-family: var(--zide-mono);
+  font-size: 12px;
+}
+.zide-run-select .ant-select-arrow {
+  color: var(--zide-text-muted) !important;
+}
+.zide-args-input.ant-input {
+  width: 180px;
+  padding: 0 8px;
+  line-height: 26px;
+}
+.zide-args-input.ant-input::placeholder {
+  color: var(--zide-text-muted);
+}
+
+.zide-run-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(98, 180, 122, 0.55);
+  background: rgba(87, 150, 92, 0.22);
+  color: var(--zide-green-bright);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+  white-space: nowrap;
+}
+.zide-run-btn:hover:not(:disabled) {
+  background: rgba(87, 150, 92, 0.36);
+  border-color: var(--zide-green-bright);
+}
+.zide-run-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── 主区三栏 ─────────────────────────────── */
+.zide-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.zide-activity {
+  width: 46px;
+  flex-shrink: 0;
+  background: var(--zide-bg);
+  border-right: 1px solid var(--zide-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6px;
+  gap: 2px;
+}
+.zide-activity-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--zide-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.zide-activity-btn:hover {
+  color: var(--zide-text);
+  background: var(--zide-panel-hover);
+}
+.zide-activity-btn.active {
+  color: var(--zide-accent);
+  background: var(--zide-accent-soft);
+}
+.zide-activity-btn.active::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: 9px;
+  bottom: 9px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--zide-accent);
+}
+.zide-activity-badge {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--zide-red);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── 工程树 ─────────────────────────────── */
+.zide-explorer {
+  width: 268px;
+  flex-shrink: 0;
+  background: var(--zide-panel);
+  border-right: 1px solid var(--zide-border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.zide-explorer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 6px 12px;
+}
+.zide-explorer-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--zide-text-dim);
+  text-transform: uppercase;
+}
+.zide-explorer-actions {
+  display: flex;
+  gap: 2px;
+}
+.zide-icon-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: var(--zide-text-dim);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.zide-icon-btn:hover {
+  background: var(--zide-panel-hover);
+  color: var(--zide-text);
+}
+.zide-icon-btn.danger:hover {
+  color: var(--zide-red);
+  background: rgba(247, 84, 100, 0.14);
+}
+.zide-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.zide-search {
+  margin: 0 10px 8px;
+  position: relative;
+}
+.zide-search .anticon {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--zide-text-muted);
+  font-size: 12px;
+  pointer-events: none;
+}
+.zide-search input {
+  width: 100%;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--zide-border);
+  background: var(--zide-bg);
+  color: var(--zide-text);
+  font-size: 12px;
+  padding: 0 8px 0 26px;
+  outline: none;
+  transition: border-color 0.12s ease;
+}
+.zide-search input:focus {
+  border-color: var(--zide-accent);
+}
+.zide-search input::placeholder {
+  color: var(--zide-text-muted);
+}
+
+.zide-project-desc {
+  margin: 0 12px 8px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--zide-border-soft);
+  color: var(--zide-text-dim);
+  font-size: 11.5px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.zide-tree {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 6px 12px;
+}
+.zide-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  border-radius: 5px;
+  padding-right: 4px;
+  cursor: pointer;
+  color: var(--zide-text);
+  font-size: 12.5px;
+  position: relative;
+  user-select: none;
+  transition: background 0.1s ease;
+}
+.zide-row:hover {
+  background: var(--zide-panel-hover);
+}
+.zide-row.active {
+  background: var(--zide-accent-soft);
+  color: #fff;
+}
+.zide-row .zide-chevron {
+  width: 14px;
+  flex-shrink: 0;
+  font-size: 9px;
+  color: var(--zide-text-muted);
+  display: inline-flex;
+  justify-content: center;
+  transition: transform 0.12s ease;
+}
+.zide-row .zide-chevron.open {
+  transform: rotate(90deg);
+}
+.zide-row .zide-folder-icon {
+  color: #7c93c9;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.zide-row .zide-file-icon {
+  color: #6ea8fe;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.zide-row .zide-row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+.zide-row .zide-entry-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: var(--zide-green-bright);
+  background: rgba(98, 180, 122, 0.14);
+  flex-shrink: 0;
+}
+.zide-row .zide-dirty-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6ea8fe;
+  flex-shrink: 0;
+}
+.zide-row .zide-row-del {
+  display: none;
+  border: none;
+  background: transparent;
+  color: var(--zide-text-muted);
+  cursor: pointer;
+  padding: 2px;
+  font-size: 11px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.zide-row:hover .zide-row-del {
+  display: inline-flex;
+}
+.zide-row .zide-row-del:hover {
+  color: var(--zide-red);
+  background: rgba(247, 84, 100, 0.16);
+}
+.zide-tree-empty {
+  padding: 16px 10px;
+  color: var(--zide-text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ── 编辑区 ─────────────────────────────── */
+.zide-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--zide-bg);
+}
+
+.zide-tabs {
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  background: var(--zide-panel);
+  border-bottom: 1px solid var(--zide-border);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.zide-tabs::-webkit-scrollbar {
+  height: 3px;
+}
+.zide-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 12px;
+  min-width: 110px;
+  max-width: 220px;
+  border-right: 1px solid var(--zide-border);
+  color: var(--zide-text-dim);
+  font-size: 12.5px;
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.zide-tab:hover {
+  background: #33353a;
+  color: var(--zide-text);
+}
+.zide-tab.active {
+  background: var(--zide-bg);
+  color: #fff;
+}
+.zide-tab.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--zide-accent);
+}
+.zide-tab .zide-tab-icon {
+  color: #6ea8fe;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.zide-tab .zide-tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+.zide-tab .zide-tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6ea8fe;
+  flex-shrink: 0;
+}
+.zide-tab .zide-tab-close {
+  border: none;
+  background: transparent;
+  color: var(--zide-text-muted);
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.12s ease, background 0.12s ease;
+}
+.zide-tab:hover .zide-tab-close,
+.zide-tab.active .zide-tab-close {
+  opacity: 1;
+}
+.zide-tab .zide-tab-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.zide-breadcrumb {
+  height: 28px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  font-size: 11.5px;
+  color: var(--zide-text-muted);
+  border-bottom: 1px solid var(--zide-border-soft);
+  background: var(--zide-bg);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.zide-breadcrumb .sep {
+  opacity: 0.5;
+}
+.zide-breadcrumb .crumb-active {
+  color: var(--zide-text-dim);
+}
+.zide-breadcrumb-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.zide-pill {
+  font-size: 10.5px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  border: 1px solid var(--zide-border);
+  color: var(--zide-text-dim);
+  background: var(--zide-panel);
+}
+.zide-pill.ok {
+  color: var(--zide-green-bright);
+  border-color: rgba(98, 180, 122, 0.4);
+}
+.zide-pill.warn {
+  color: var(--zide-yellow);
+  border-color: rgba(232, 191, 106, 0.4);
+}
+.zide-pill.err {
+  color: var(--zide-red);
+  border-color: rgba(247, 84, 100, 0.4);
+}
+
+.zide-editor-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--zide-bg);
+}
+.zide-editor-wrap .cm-editor {
+  height: 100%;
+}
+.zide-editor-wrap .cm-scroller {
+  overflow: auto;
+}
+
+/* 欢迎/空态 */
+.zide-welcome {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: auto;
+}
+.zide-welcome-card {
+  max-width: 560px;
+  width: 100%;
+  text-align: center;
+}
+.zide-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  margin: 0 auto 18px;
+  background: linear-gradient(135deg, #3574f0 0%, #6a5cff 55%, #b05cff 100%);
+  color: #fff;
+  font-family: var(--zide-mono);
+  font-weight: 800;
+  font-size: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 36px rgba(53, 116, 240, 0.35);
+}
+.zide-welcome h2 {
+  margin: 0 0 8px;
+  font-size: 21px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+.zide-welcome p {
+  margin: 0 0 22px;
+  color: var(--zide-text-dim);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.zide-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  text-align: left;
+}
+.zide-quick-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--zide-border);
+  background: var(--zide-panel);
+  color: var(--zide-text);
+  cursor: pointer;
+  font-size: 12.5px;
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.12s ease;
+}
+.zide-quick-card:hover {
+  border-color: var(--zide-accent);
+  background: var(--zide-panel-hover);
+  transform: translateY(-1px);
+}
+.zide-quick-card .anticon {
+  font-size: 16px;
+  color: #6ea8fe;
+}
+.zide-quick-card small {
+  display: block;
+  color: var(--zide-text-muted);
+  font-size: 11px;
+  margin-top: 1px;
+}
+.zide-shortcuts {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: var(--zide-text-muted);
+  font-size: 11.5px;
+}
+.zide-shortcuts kbd {
+  font-family: var(--zide-mono);
+  font-size: 10.5px;
+  background: var(--zide-panel);
+  border: 1px solid var(--zide-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--zide-text-dim);
+  margin-right: 4px;
+}
+
+/* ── 底部面板 ─────────────────────────────── */
+.zide-bottom {
+  height: 226px;
+  flex-shrink: 0;
+  border-top: 1px solid var(--zide-border);
+  background: var(--zide-bg);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.zide-bottom-head {
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+  background: var(--zide-panel);
+  border-bottom: 1px solid var(--zide-border-soft);
+}
+.zide-bottom-tab {
+  height: 26px;
+  border: none;
+  background: transparent;
+  color: var(--zide-text-dim);
+  font-size: 12px;
+  padding: 0 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+}
+.zide-bottom-tab:hover {
+  color: var(--zide-text);
+  background: var(--zide-panel-hover);
+}
+.zide-bottom-tab.active {
+  color: #fff;
+}
+.zide-bottom-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -3px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--zide-accent);
+}
+.zide-bottom-count {
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: rgba(247, 84, 100, 0.2);
+  color: var(--zide-red);
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.zide-bottom-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+}
+.zide-bottom-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 14px 12px;
+  font-family: var(--zide-mono);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--zide-text);
+}
+.zide-run-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed var(--zide-border-soft);
+  font-family: inherit;
+  color: var(--zide-text-dim);
+  font-size: 11.5px;
+}
+.zide-run-banner .entry {
+  color: #6ea8fe;
+  font-weight: 600;
+}
+.zide-run-banner .status-ok {
+  color: var(--zide-green-bright);
+  font-weight: 600;
+}
+.zide-run-banner .status-fail {
+  color: var(--zide-red);
+  font-weight: 600;
+}
+.zide-run-banner .meta {
+  margin-left: auto;
+  color: var(--zide-text-muted);
+}
+.zide-log-line {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 1px 0;
+}
+.zide-log-line.clickable {
+  cursor: pointer;
+}
+.zide-log-line.clickable:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+.zide-log-level {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(110, 168, 254, 0.12);
+  color: #6ea8fe;
+}
+.zide-log-level.error {
+  background: rgba(247, 84, 100, 0.15);
+  color: var(--zide-red);
+}
+.zide-log-level.warn {
+  background: rgba(232, 191, 106, 0.15);
+  color: var(--zide-yellow);
+}
+.zide-log-loc {
+  flex-shrink: 0;
+  color: var(--zide-text-muted);
+  font-size: 11px;
+}
+.zide-log-msg {
+  color: var(--zide-text);
+}
+.zide-result-block {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--zide-panel);
+  border: 1px solid var(--zide-border-soft);
+}
+.zide-result-label {
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--zide-text-muted);
+  margin-bottom: 4px;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+}
+.zide-result-value {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #8ee6a8;
+  font-family: var(--zide-mono);
+  font-size: 12px;
+}
+.zide-error-block {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(247, 84, 100, 0.09);
+  border: 1px solid rgba(247, 84, 100, 0.32);
+  color: #ffb3ba;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.zide-error-block .code {
+  font-weight: 700;
+  color: var(--zide-red);
+  margin-right: 6px;
+}
+.zide-error-block .loc {
+  color: var(--zide-text-dim);
+  font-size: 11px;
+}
+.zide-problem-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.zide-problem-row:hover {
+  background: var(--zide-panel);
+}
+.zide-problem-row .anticon {
+  color: var(--zide-red);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.zide-problem-msg {
+  color: var(--zide-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.zide-problem-loc {
+  color: var(--zide-text-muted);
+  font-size: 11px;
+  margin-left: 6px;
+}
+.zide-empty-panel {
+  color: var(--zide-text-muted);
+  padding: 12px 2px;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  font-size: 12px;
+}
+
+/* ── 状态栏 ─────────────────────────────── */
+.zide-statusbar {
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px;
+  background: var(--zide-panel);
+  border-top: 1px solid var(--zide-border);
+  color: var(--zide-text-muted);
+  font-size: 11.5px;
+}
+.zide-statusbar .group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.zide-statusbar .spacer {
+  flex: 1 1 auto;
+}
+.zide-statusbar .accent {
+  color: #6ea8fe;
+}
+.zide-statusbar .ok {
+  color: var(--zide-green-bright);
+}
+.zide-statusbar .warn {
+  color: var(--zide-yellow);
+}
+.zide-statusbar .err {
+  color: var(--zide-red);
+}
+.zide-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--zide-green-bright);
+}
+.zide-status-dot.dirty {
+  background: var(--zide-yellow);
+}
+
+/* ── 鉴权覆盖层 ─────────────────────────────── */
+.zide-auth-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 16, 18, 0.78);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  padding: 24px;
+}
+.zide-auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--zide-panel);
+  border: 1px solid var(--zide-border);
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.zide-auth-card h3 {
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: 16px;
+}
+.zide-auth-card p {
+  margin: 0 0 14px;
+  color: var(--zide-text-dim);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.zide-auth-card .ant-input {
+  background: var(--zide-bg);
+  border-color: var(--zide-border);
+  color: var(--zide-text);
+}
+.zide-auth-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* 模态弹窗内部（跟随全局 antd，但用少量类控制布局） */
+.zide-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 6px;
+}
+.zide-modal-field label {
+  display: block;
+  font-size: 12.5px;
+  color: #475569;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+.zide-template-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.zide-template-opt {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 9px 10px;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+.zide-template-opt:hover {
+  border-color: #8b5cf6;
+}
+.zide-template-opt.active {
+  border-color: #7c3aed;
+  background: rgba(124, 58, 237, 0.06);
+}
+.zide-template-opt strong {
+  display: block;
+  font-size: 12.5px;
+  color: #0f172a;
+}
+.zide-template-opt span {
+  display: block;
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+/* ── 补充：工程工作台细节 ─────────────────────────────── */
+.zide-explorer-project {
+  margin: 0 12px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--zide-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zide-project-desc {
+  flex-shrink: 0;
+}
+.zide-run-label {
+  font-size: 11.5px;
+  color: var(--zide-text-muted);
+  margin-right: 2px;
+  flex-shrink: 0;
+}
+.zide-tool-save {
+  color: var(--zide-text);
+  border-color: var(--zide-border);
+  background: var(--zide-panel);
+}
+.zide-save-count {
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--zide-accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.zide-run-kbd {
+  font-family: var(--zide-mono);
+  font-size: 9.5px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid rgba(98, 180, 122, 0.35);
+  color: var(--zide-green-bright);
+  background: rgba(0, 0, 0, 0.16);
+}
+.zide-run-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--zide-green-bright);
+  animation: zide-pulse 1s ease-in-out infinite;
+}
+@keyframes zide-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.7); }
+}
+.zide-welcome-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px 0 18px;
+}
+.zide-breadcrumb .crumb {
+  color: var(--zide-text-muted);
+}
+.zide-proj-option {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+  min-width: 200px;
+}
+.zide-proj-option-name {
+  font-weight: 600;
+}
+.zide-proj-option-meta {
+  font-size: 11px;
+  opacity: 0.65;
+}
+.zide-run-dropdown .ant-select-item-group {
+  font-family: var(--zide-mono);
+  font-size: 11px;
+  color: #8b8f98;
+}
+@media (max-width: 1180px) {
+  .zide-run-kbd { display: none; }
+  .zide-args-input.ant-input { width: 120px; }
+  .zide-run-select { min-width: 170px; max-width: 220px; }
+  .zide-explorer { width: 220px; }
+}
+
+
+/* 深色主题语法配色（覆盖 basicSetup 默认亮色高亮类） */
+.zide-root .cm-content .ͼb { color: #cf8e6d; font-weight: 600; }
+.zide-root .cm-content .ͼc { color: #cf8e6d; font-weight: 600; }
+.zide-root .cm-content .ͼd { color: #2aacb8; }
+.zide-root .cm-content .ͼe { color: #6aab73; }
+.zide-root .cm-content .ͼg { color: #dfe1e5; }
+.zide-root .cm-content .ͼm { color: #7a7e85; font-style: italic; }

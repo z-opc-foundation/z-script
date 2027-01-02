@@ -60,12 +60,13 @@ AK 绑定在 `z_script_app` 上（`z_script_api_key.app_id`，appName 即 appCod
 （凭证不入仓，见 lead/008）。签 Key 时应用不存在会自动引导创建（`AppService.findOrCreate`），
 scope 取签 Key 请求里的值——控制台传 `ALL`，因此引导路径不会被自己的 SPECIFIC 列表锁死。
 
-## 4. 数据模型（17 表，与 `@TableName` 一一对应）
+## 4. 数据模型（18 表，与 `@TableName` 一一对应）
 
 | 组 | 表 |
 |---|---|
 | 应用与治理 | `z_script_app`（权限中心）、`z_script_api_key`、`z_script_quota`、`z_script_invoke_log` |
 | 脚本 | `z_script`、`z_script_version`、`z_script_tag`、`z_script_tag_rel`、`z_script_execution_log` |
+| 工程工作台 | `z_script_project`（`project_code` 唯一，`files_json` 存 路径→源码，`entry_spec` 存 `path` 或 `path#function`） |
 | Mock | `z_mock_endpoint`、`z_mock_environment`、`z_mock_scenario`、`z_mock_scenario_state`、`z_mock_test_case`、`z_mock_recording`、`z_mock_recording_request`、`z_mock_request_log` |
 
 **应用是权限模型的中心**（用户定的玩法）：AK 只是应用的凭证——一个应用可签发多把、随时重置吊销；
@@ -99,7 +100,7 @@ scope 取签 Key 请求里的值——控制台传 `ALL`，因此引导路径不
 
 | 前缀 | 内容 |
 |---|---|
-| `/api/script/**` | 脚本 CRUD/列表/执行/发布/版本与灰度/标签/curl & OpenAPI 导入导出；`api-key`、`quota`、`retry`、`invoke-log` |
+| `/api/script/**` | 脚本 CRUD/列表/执行/发布/版本与灰度/标签/curl & OpenAPI 导入导出；`api-key`、`quota`、`retry`、`invoke-log`；`/api/script/project/**` 多文件 ZLang 工程工作台（工程 CRUD、单文件 upsert/delete、`analyze`、`/{code}/run`，引擎 `ProjectEngine` 委托 z-util `ZProjectLoader`） |
 | `/api/script-run/{scriptCode}/**` | 已上线脚本的对外调用入口（任意方法，query+header+body 三路合参，body 优先） |
 | `/run/{scriptCode}` | 同一能力的历史入口（GET/POST，`Result` 包装），同样受 AK 拦截 |
 | `/api/mock/**` | Mock 端点管理与按 path 命中分发 |
@@ -110,7 +111,7 @@ scope 取签 Key 请求里的值——控制台传 `ALL`，因此引导路径不
 ## 7. 前端两层（`_frontend/`）
 
 - `z-script-component`：库模式，组件只吃 props、不 fetch（`ScriptListView`、`MockEndpointListView`）；
-- `z-script-suit`：SPA 控制台，负责取数与提交，AK 存 localStorage，请求统一带 `X-Api-Key`；
+- `z-script-suit`：SPA 控制台，负责取数与提交，AK 存 localStorage，请求统一带 `X-Api-Key`；其中 `/z-script/ide` 为 IDEA 风格多文件工程工作台（工程树、编辑器标签页、ZLANG 高亮、运行入口/参数、输出与问题面板、状态栏）；
 - **vite `base` 必须等于 admin 的 `server.servlet.context-path`（`/script/`）**，否则内嵌进 jar 后资源 404；
 - admin 的 `package` 阶段用 frontend-maven-plugin 装 node/npm、`npm run build`，再由
   maven-resources-plugin 把 dist 拷进 `target/classes/static/` → 一个 jar 同时给 API 和控制台。

@@ -476,6 +476,26 @@ CREATE TABLE IF NOT EXISTS `z_mock_request_log`
     KEY `idx_create_time` (`create_time`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = 'Mock 请求日志';
 
+-- 18. z_script_project - ZLang 多文件工程工作台 (entity: ScriptProjectDO)
+--     一个工程 = files_json（路径→源码 JSON 对象）+ 入口声明 entry_spec（path 或 path#function）
+CREATE TABLE IF NOT EXISTS `z_script_project`
+(
+    `id`           BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键 ID',
+    `project_code` VARCHAR(128) NOT NULL COMMENT '工程编码 (唯一)',
+    `project_name` VARCHAR(255) NOT NULL COMMENT '工程名称',
+    `description`  VARCHAR(512) DEFAULT NULL COMMENT '工程描述',
+    `entry_spec`   VARCHAR(256) DEFAULT NULL COMMENT '入口声明 (path 或 path#function)',
+    `files_json`   LONGTEXT     NOT NULL COMMENT '工程文件集合 JSON (路径→源码)',
+    `creator_id`   VARCHAR(128) DEFAULT NULL COMMENT '创建人 ID',
+    `tenant_code`  VARCHAR(64)  DEFAULT 'default' COMMENT '租户编码',
+    `deleted`      TINYINT      NOT NULL DEFAULT 0 COMMENT '逻辑删除: 0=正常, 1=已删',
+    `create_time`  DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time`  DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_project_code` (`project_code`),
+    KEY `idx_update_time` (`update_time`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = 'ZLang 多文件工程工作台';
+
 -- ============================================================
 -- 存量库升级（全新库可跳过；本段幂等，可重复执行）
 -- 老库的 z_script_api_key 没有 app_id 列（MySQL 不支持 ADD COLUMN IF NOT EXISTS，
@@ -582,7 +602,7 @@ FROM DUAL
 WHERE NOT EXISTS(SELECT 1 FROM `z_mock_endpoint` WHERE `mock_code` = 'demo_hello');
 
 -- ============================================================
--- 验证: 列出 z_script 库下全部表 (应与 16 个 @TableName 实体一一对应)
+-- 验证: 列出 z_script 库下全部表 (应与 18 个 @TableName 实体一一对应)
 -- ============================================================
 SELECT TABLE_NAME, TABLE_ROWS, TABLE_COMMENT
 FROM information_schema.TABLES

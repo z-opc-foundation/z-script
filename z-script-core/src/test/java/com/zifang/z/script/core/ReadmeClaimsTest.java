@@ -410,7 +410,7 @@ class ReadmeClaimsTest {
         assertFalse(before.contains("表数对不上"),
                 "改之前「表数」这条就不对上了（README " + before + "）—— 换一条本来对得上的主张来做变异");
 
-        String tampered = readme.replaceFirst("17 张表", "16 张表");
+        String tampered = readme.replaceFirst("18 张表", "17 张表");
         assertNotEquals(readme, tampered, "篡改失败：README 里找不到「17 张表」字样（写法变了？）");
 
         AssertionError err = assertThrows(AssertionError.class,
